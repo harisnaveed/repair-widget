@@ -1,18 +1,14 @@
-export type StepState = "done" | "current" | "upcoming";
-
-export interface StepItem {
-  id: number;
-  label: string;
-  state: StepState;
+export interface RepairData {
+  device: string | null;
+  brand: string | null;
+  model: string | null;
+  issues: string[];
 }
 
-export interface ModelItem {
-  name: string;
-  year: number;
-}
-
-export interface DeviceItem {
-  name: string;
-  icon?: string;
-  description?: string;
+export interface ContactDetails {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  message: string;
 }

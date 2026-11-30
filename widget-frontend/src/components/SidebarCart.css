@@ -1,0 +1,8 @@
+/* Custom arrow transition & remove button hover polish */
+.sidebar-cart-btn-arrow {
+  transition: transform 0.2s ease;
+}
+
+.sidebar-cart-next-btn:hover:not(:disabled) .sidebar-cart-btn-arrow {
+  transform: translateX(3px);
+}

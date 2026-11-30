@@ -1,101 +1,182 @@
-import { useState } from "react";
-import "./app.css";
-
-import Card from "./components/Card";
-import Search from "./components/Search";
-import Sidebar from "./components/Sidebar";
+import { useState, type FormEvent } from "react";
+import "./App.css";
 import Header from "./components/Header";
-import Button from "./components/Button";
-import { steps, devices } from "./data";
-import { SmartphoneIcon, BoxIcon, CheckIcon } from "./components/Icons";
+import Brands from "./screens/Brands";
+import Devices from "./screens/Devices";
+import Models from "./screens/Models";
+import Issues from "./screens/Issues";
+import SidebarCart from "./components/SidebarCart";
+import Detail from "./screens/Detail";
+import type { ContactDetails, RepairData } from "./types";
 
-/* ------------------------------------------------------------------ */
-/* App                                                                 */
-/* ------------------------------------------------------------------ */
+function App() {
+  const [repairData, setRepairData] = useState<RepairData>({
+    device: null,
+    brand: null,
+    model: null,
+    issues: [],
+  });
 
-export default function App() {
-  const [query, setQuery] = useState("");
-  const [device, setDevice] = useState<string | null>(null);
-  const [brand, setBrand] = useState<string | null>(null);
-  const [selectedModel, setSelectedModel] = useState<string | null>(null);
+  const [currentStep, setCurrentStep] = useState<number>(1);
 
-  // Find the selected device object to get its dynamic icon
-  const currentDevice = devices.find((d) => d.name === device);
+  const [details, setDetails] = useState<ContactDetails>({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
 
-  const cartItems = [
-    {
-      key: "device",
-      label: "Device type",
-      value: device,
-      icon: currentDevice?.icon ? (
-        <i className={`bi ${currentDevice.icon} text-lg text-brand-600`}></i>
-      ) : (
-        <SmartphoneIcon />
-      ),
-      clear: () => setDevice(null),
-    },
-    {
-      key: "brand",
-      label: "Brand",
-      value: brand,
-      icon: <BoxIcon />,
-      clear: () => setBrand(null),
-    },
-    {
-      key: "model",
-      label: "Model",
-      value: selectedModel,
-      icon: <CheckIcon className="h-5 w-5" />,
-      clear: () => setSelectedModel(null),
-    },
-  ].filter((item) => item.value);
+  const handleSetCurrentStep = (step: number) => {
+    setCurrentStep(step);
+  };
 
-  // Filter devices based on search query
-  const filteredDevices = devices.filter((d) =>
-    d.name.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const handleDeviceSelect = (device: string) => {
+    setRepairData((prev) => ({
+      ...prev,
+      device: prev.device === device ? null : device,
+      brand: null,
+      model: null,
+      issues: [],
+    }));
+  };
+
+  const handleBrandSelect = (brand: string) => {
+    setRepairData((prev) => ({
+      ...prev,
+      brand: prev.brand === brand ? null : brand,
+      model: null,
+      issues: [],
+    }));
+  };
+
+  const handleModelSelect = (model: string) => {
+    setRepairData((prev) => ({
+      ...prev,
+      model: prev.model === model ? null : model,
+      issues: [],
+    }));
+  };
+
+  const handleIssuesSelect = (issue: string) => {
+    setRepairData((prev) => {
+      const alreadySelected = prev.issues.includes(issue);
+      return {
+        ...prev,
+        issues: alreadySelected
+          ? prev.issues.filter((item) => item !== issue)
+          : [...prev.issues, issue],
+      };
+    });
+  };
+
+  const handleRemoveItem = (key: string) => {
+    if (key === "device") {
+      setRepairData({ device: null, brand: null, model: null, issues: [] });
+      handleSetCurrentStep(1);
+    } else if (key === "brand") {
+      setRepairData((prev) => ({
+        ...prev,
+        brand: null,
+        model: null,
+        issues: [],
+      }));
+      handleSetCurrentStep(2);
+    } else if (key === "model") {
+      setRepairData((prev) => ({ ...prev, model: null, issues: [] }));
+      handleSetCurrentStep(3);
+    } else if (key === "issues") {
+      setRepairData((prev) => ({ ...prev, issues: [] }));
+      handleSetCurrentStep(4);
+    }
+  };
+
+  const handleDetailsChange = (field: keyof ContactDetails, value: string) => {
+    setDetails((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const orderPayload = {
+      ...repairData,
+      ...details,
+    };
+
+    console.log("Submitted Order:", orderPayload);
+    // call api here
+  };
 
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-surface text-left font-sans text-ink">
-      {/* ============================ Header ============================ */}
-      <Header steps={steps} />
-      <div className="flex flex-1 flex-col lg:flex-row">
-        {/* ============================ Main ============================ */}
-        <main className="flex min-w-0 flex-1 flex-col px-5 pt-8 pb-10 sm:px-9">
-          <Button
-            className="flex items-center gap-1.5 self-start border-0 bg-transparent p-0 text-sm font-semibold text-brand-600 hover:text-brand-700"
-            disabled={false}
-            icon="ChevronLeftIcon"
-            text="Back to Brands"
-          />
+    <div className="min-h-screen bg-[#f4f6fa] text-slate-900 flex flex-col">
+      <Header
+        currentStep={currentStep}
+        onStepClick={(step) => {
+          if (step < currentStep) {
+            handleSetCurrentStep(step);
+          }
+        }}
+      />
 
-          <h1 className="mt-3.5 mb-1.5 text-[26px] leading-tight font-bold tracking-[-0.02em] text-ink sm:text-[30px]">
-            Which device needs repair?
-          </h1>
-          <p className="mb-5.5 max-w-2xl text-[15px] text-muted">
-            Select your device category below to get started.
-          </p>
+      <div className="app-split-shell flex w-full flex-1 flex-col lg:flex-row">
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {currentStep === 1 && (
+            <Devices
+              repairData={repairData}
+              onDeviceSelect={handleDeviceSelect}
+            />
+          )}
 
-          {/* Search + active filter */}
-          <Search query={query} setQuery={setQuery} />
+          {currentStep === 2 && (
+            <Brands
+              repairData={repairData}
+              onBrandSelect={handleBrandSelect}
+              setCurrentStep={handleSetCurrentStep}
+            />
+          )}
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {filteredDevices.map((d) => (
-              <Card
-                key={d.name}
-                title={d.name}
-                subtitle={d.description}
-                icon={d.icon}
-                selected={device === d.name}
-                onSelect={() => setDevice(d.name)}
-              />
-            ))}
-          </div>
+          {currentStep === 3 && (
+            <Models
+              repairData={repairData}
+              onModelSelect={handleModelSelect}
+              setCurrentStep={handleSetCurrentStep}
+            />
+          )}
+
+          {currentStep === 4 && (
+            <Issues
+              repairData={repairData}
+              onIssuesSelect={handleIssuesSelect}
+              setCurrentStep={handleSetCurrentStep}
+            />
+          )}
+
+          {currentStep === 5 && (
+            <Detail
+              details={details}
+              onDetailsChange={handleDetailsChange}
+              onSubmit={handleSubmit}
+              setCurrentStep={handleSetCurrentStep}
+            />
+          )}
         </main>
 
-        {/* ======================= Cart / sidebar ======================= */}
-        <Sidebar cartItems={cartItems} selectedModel={selectedModel} />
+        <div className="w-full shrink-0 border-t border-slate-200 bg-white lg:w-[360px] lg:border-t-0 lg:border-l xl:w-[400px]">
+          <div className="lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:overflow-y-auto">
+            <SidebarCart
+              repairData={repairData}
+              currentStep={currentStep}
+              setCurrentStep={handleSetCurrentStep}
+              removeItem={handleRemoveItem}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+export default App;
