@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Card from "../components/Card";
 import SearchBar from "../components/SearchBar";
 import { brands } from "../data";
@@ -11,6 +12,10 @@ interface BrandsProps {
 }
 
 function Brands({ repairData, onBrandSelect, setCurrentStep }: BrandsProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const filteredBrands = brands.filter((brand) =>
+    brand.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+  );
   return (
     <section aria-label="Select a brand" className="space-y-5">
       <div>
@@ -34,22 +39,30 @@ function Brands({ repairData, onBrandSelect, setCurrentStep }: BrandsProps) {
       <SearchBar
         placeholder="Search brands, e.g. Apple"
         contextLabel={repairData.device}
+        value={searchQuery}
+        onSearch={setSearchQuery}
       />
 
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        {brands.map((brand) => {
-          const isSelected = repairData.brand === brand.title;
-          return (
-            <Card
-              key={brand.id}
-              className={isSelected ? "select" : ""}
-              icon={<BrandIcon size={28} />}
-              title={brand.title}
-              onClick={() => onBrandSelect(brand.title)}
-            />
-          );
-        })}
-      </div>
+      {filteredBrands.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          No brands found matching &ldquo;{searchQuery}&rdquo;.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+          {filteredBrands.map((brand) => {
+            const isSelected = repairData.brand === brand.title;
+            return (
+              <Card
+                key={brand.id}
+                className={isSelected ? "select" : ""}
+                icon={<BrandIcon size={28} />}
+                title={brand.title}
+                onClick={() => onBrandSelect(brand.title)}
+              />
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

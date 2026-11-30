@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Card from "../components/Card";
 import SearchBar from "../components/SearchBar";
 import { devices, brands, issues } from "../data";
@@ -18,6 +19,11 @@ function Issues({ repairData, onIssuesSelect, setCurrentStep }: IssuesProps) {
     (issue) =>
       issue.deviceId === selectedDevice?.id &&
       issue.brandId === selectedBrand?.id,
+  );
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const issuesAfterSearch = filteredIssues.filter((issue) =>
+    issue.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
 
   const contextLabel = [repairData.device, repairData.brand, repairData.model]
@@ -47,6 +53,8 @@ function Issues({ repairData, onIssuesSelect, setCurrentStep }: IssuesProps) {
       <SearchBar
         placeholder="Search issues, e.g. Screen, Battery"
         contextLabel={contextLabel || null}
+        value={searchQuery}
+        onSearch={setSearchQuery}
       />
 
       {filteredIssues.length === 0 ? (
@@ -94,9 +102,13 @@ function Issues({ repairData, onIssuesSelect, setCurrentStep }: IssuesProps) {
             Choose Another Model
           </button>
         </div>
+      ) : issuesAfterSearch.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          No issues found matching &ldquo;{searchQuery}&rdquo;.
+        </p>
       ) : (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredIssues.map((issue) => {
+          {issuesAfterSearch.map((issue) => {
             const isSelected = repairData.issues.includes(issue.title);
             return (
               <Card

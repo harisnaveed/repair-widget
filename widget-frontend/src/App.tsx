@@ -164,8 +164,8 @@ function App() {
           )}
         </main>
 
-        <div className="w-full shrink-0 border-t border-slate-200 bg-white lg:w-[360px] lg:border-t-0 lg:border-l xl:w-[400px]">
-          <div className="lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:overflow-y-auto">
+        <div className="w-full shrink-0 border-t border-slate-200 bg-white lg:w-90 lg:border-t-0 lg:border-l xl:w-100">
+          <div className="lg:sticky lg:top-16.25 lg:h-[calc(100vh-65px)] lg:overflow-y-auto">
             <SidebarCart
               repairData={repairData}
               currentStep={currentStep}
