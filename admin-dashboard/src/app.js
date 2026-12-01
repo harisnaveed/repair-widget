@@ -4,6 +4,7 @@ import { fileURLToPath } from "url";
 import cors from "cors";
 import dotenv from "dotenv";
 import pageRoutes from "./routes/pageRoutes.js";
+import apiDeviceRoutes from "./routes/api/devices.js";
 
 dotenv.config();
 
@@ -33,6 +34,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // 5. Routes
+app.use("/api/devices", apiDeviceRoutes);
 app.use("/", pageRoutes);
 
 export default app;

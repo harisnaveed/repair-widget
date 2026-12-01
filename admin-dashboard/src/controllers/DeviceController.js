@@ -1,9 +1,8 @@
-import Device from "../models/Device.js";
+import { fetchDevices } from "../services/deviceService.js";
 
 export const getDevices = async (req, res) => {
   try {
-    // Sorts devices by order (ascending) order: 1, for descending order: -1
-    const devices = await Device.find().sort({ order: -1 });
+    const devices = await fetchDevices();
 
     res.render("devices/all-devices", {
       devices,
@@ -11,9 +10,8 @@ export const getDevices = async (req, res) => {
   } catch (error) {
     console.error("Error fetching devices:", error);
 
-    res.status(500).render("error", {
-      title: "Server Error",
-      message: "Something went wrong while fetching devices.",
+    res.status(500).render("devices/all-devices", {
+      devices: [],
     });
   }
 };

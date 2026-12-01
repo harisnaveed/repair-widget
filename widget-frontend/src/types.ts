@@ -12,3 +12,13 @@ export interface ContactDetails {
   phone: string;
   message: string;
 }
+
+export interface DeviceItem {
+  _id: string;
+  name: string;
+  slug: string;
+  icon?: string;
+  description?: string;
+  status: "active" | "inactive";
+  order: number;
+}

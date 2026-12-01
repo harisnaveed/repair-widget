@@ -1,18 +1,11 @@
 import { Router } from "express";
 import Device from "../models/Device.js";
+import { getDevices } from "../controllers/DeviceController.js";
 
 const deviceRoutes = Router();
 
 // GET /devices - Display all devices
-deviceRoutes.get("/", async (req, res) => {
-  try {
-    const devices = await Device.find().sort({ order: 1, createdAt: -1 });
-    res.render("devices/all-devices", { devices });
-  } catch (error) {
-    console.error("Error fetching devices:", error);
-    res.render("devices/all-devices", { devices: [] });
-  }
-});
+deviceRoutes.get("/", getDevices);
 
 // POST /devices - Create new device
 deviceRoutes.post("/add", async (req, res) => {
