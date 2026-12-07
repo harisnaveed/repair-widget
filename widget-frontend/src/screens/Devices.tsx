@@ -7,7 +7,7 @@ import type { DeviceItem, RepairData } from "../types";
 
 interface DevicesProps {
   repairData: RepairData;
-  onDeviceSelect: (device: string) => void;
+  onDeviceSelect: (device: DeviceItem) => void;
 }
 
 function Devices({ repairData, onDeviceSelect }: DevicesProps) {
@@ -21,6 +21,9 @@ function Devices({ repairData, onDeviceSelect }: DevicesProps) {
     const loadDevices = async () => {
       try {
         const baseUrl = import.meta.env.VITE_API_URL;
+
+        // Temporary delay to inspect the loading skeleton
+        // await new Promise((resolve) => setTimeout(resolve, 5000));
 
         const response = await fetch(`${baseUrl}/devices`);
 
@@ -74,7 +77,7 @@ function Devices({ repairData, onDeviceSelect }: DevicesProps) {
 
       {isLoading ? (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
               className="h-37 animate-pulse rounded-2xl border border-slate-200 bg-white/70"
@@ -104,14 +107,14 @@ function Devices({ repairData, onDeviceSelect }: DevicesProps) {
       ) : (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {filteredDevices.map((device) => {
-            const isSelected = repairData.device === device.name;
+            const isSelected = repairData.deviceId === device._id;
             return (
               <Card
                 key={device._id}
                 className={isSelected ? "select" : ""}
                 icon={<DeviceCategoryIcon title={device.name} size={32} />}
                 title={device.name}
-                onClick={() => onDeviceSelect(device.name)}
+                onClick={() => onDeviceSelect(device)}
               />
             );
           })}

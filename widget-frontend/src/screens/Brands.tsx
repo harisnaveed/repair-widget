@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Card from "../components/Card";
 import SearchBar from "../components/SearchBar";
-import { brands } from "../data";
+// import { brands } from "../data";
 import { BrandIcon } from "../icons";
-import type { RepairData } from "../types";
+import type { BrandItem, RepairData } from "../types";
 
 interface BrandsProps {
   repairData: RepairData;

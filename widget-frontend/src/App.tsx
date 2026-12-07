@@ -7,10 +7,11 @@ import Models from "./screens/Models";
 import Issues from "./screens/Issues";
 import SidebarCart from "./components/SidebarCart";
 import Detail from "./screens/Detail";
-import type { ContactDetails, RepairData } from "./types";
+import type { ContactDetails, RepairData, DeviceItem } from "./types";
 
 function App() {
   const [repairData, setRepairData] = useState<RepairData>({
+    deviceId: null,
     device: null,
     brand: null,
     model: null,
@@ -31,15 +32,19 @@ function App() {
     setCurrentStep(step);
   };
 
-  const handleDeviceSelect = (device: string) => {
-    setRepairData((prev) => ({
+  const handleDeviceSelect = (device: DeviceItem) => {
+  setRepairData((prev) => {
+    const isSame = prev.deviceId === device._id;
+    return {
       ...prev,
-      device: prev.device === device ? null : device,
+      deviceId: isSame ? null : device._id,
+      device: isSame ? null : device.name,
       brand: null,
       model: null,
       issues: [],
-    }));
-  };
+    };
+  });
+};
 
   const handleBrandSelect = (brand: string) => {
     setRepairData((prev) => ({
@@ -72,7 +77,7 @@ function App() {
 
   const handleRemoveItem = (key: string) => {
     if (key === "device") {
-      setRepairData({ device: null, brand: null, model: null, issues: [] });
+      setRepairData({ deviceId: null, device: null, brand: null, model: null, issues: [] });
       handleSetCurrentStep(1);
     } else if (key === "brand") {
       setRepairData((prev) => ({
