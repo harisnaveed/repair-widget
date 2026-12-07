@@ -10,7 +10,7 @@
     "seed:devices": "node src/seeders/deviceSeeder.js",
     "seed:brands": "node src/seeders/brandSeeder.js",
     "seed:device-brands": "node src/seeders/deviceBrandSeeder.js",
-    "seed:all": "node src/seeders/deviceSeeder.js && node src/seeders/brandSeeder.js && node src/seeders/deviceBrandSeeder.js",
+    "seed:all": "node src/seeders/deviceSeeder.js && node src/seeders/brandSeeder.js && node src/seeders/deviceBrandSeeder.js && node src/seeders/modelSeeder.js",
     "seed": "npm run seed:all"
   },
   "keywords": [],

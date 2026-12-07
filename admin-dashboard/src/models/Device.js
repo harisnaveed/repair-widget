@@ -37,7 +37,7 @@ const deviceSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Auto-generate slug from name if not provided
