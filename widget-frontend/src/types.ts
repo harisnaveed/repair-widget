@@ -24,7 +24,7 @@ export interface DeviceItem {
   order: number;
 }
 
-export interface BrandItem{
+export interface BrandItem {
   _id: string;
   name: string;
   slug: string;
@@ -32,4 +32,21 @@ export interface BrandItem{
   description?: string;
   status: "active" | "inactive";
   order: number;
+}
+
+export interface ModelItem {
+  _id: string;
+  name: string;
+  slug: string;
+  icon?: string;
+  description?: string;
+  status: "active" | "inactive";
+  order: number;
+}
+
+// API response
+export interface ApiResponse<T> {
+  success: boolean;
+  count: number;
+  data: T;
 }
