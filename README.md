@@ -18,6 +18,10 @@ A modern, full-stack multi-step repair booking widget and administrative dashboa
 * **Framework:** React 19 (`^19.3.1`) + TypeScript (`~6.0.3`)
 * **Build Tool:** Vite (`^8.4.0`)
 * **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + modular component stylesheets
+* **Data Fetching & Caching:** TanStack Query (`@tanstack/react-query` `^5.108.4` + `@tanstack/react-query-devtools`)
+* **HTTP Clients:** Axios (`axios` `^1.22.0` via [`src/lib/axios.ts`](widget-frontend/src/lib/axios.ts) for Models & Issues) and native Fetch API (Devices & Brands)
+* **Form Validation:** Zod (`zod` `^4.6.7` via [`src/schemas/detail.schema.ts`](widget-frontend/src/schemas/detail.schema.ts))
+* **Hooks & Services:** Custom hooks (`useModels`, `useIssues`) paired with API service modules (`model.service.ts`, `issue.service.ts`)
 * **Icons:** Custom inline SVG icon library ([`src/icons.tsx`](widget-frontend/src/icons.tsx)) with category icon mapping (`DeviceCategoryIcon`)
 * **Architecture:** Screen-based 5-step wizard (`Devices`, `Brands`, `Models`, `Issues`, `Detail`) paired with shared UI components (`Header`, `ProgressStepBar`, `Card`, `SearchBar`, `SidebarCart`)
 
@@ -48,18 +52,25 @@ repair-widget/
 │       ├── config/
 │       │   └── db.js                # Mongoose connection setup
 │       ├── controllers/
-│       │   └── DeviceController.js  # Device controller logic
+│       │   ├── api/                 # JSON API controllers (Devices.js, Brands.js, etc.)
+│       │   └── DeviceController.js  # Admin panel device controller
 │       ├── models/
 │       │   ├── Device.js            # Device Mongoose schema + slugify hook
 │       │   ├── Brands.js            # Brand Mongoose schema + slugify hook
-│       │   └── DeviceBrand.js       # Pivot collection (Many-to-Many Device ↔ Brand)
+│       │   ├── DeviceBrand.js       # Pivot collection (Many-to-Many Device ↔ Brand)
+│       │   ├── Model.js             # Model Mongoose schema (refs Device & Brand)
+│       │   └── Issues.js            # Issue Mongoose schema (refs Device)
 │       ├── routes/
+│       │   ├── api/                 # Public JSON API routes (devices.js, brands.js, etc.)
 │       │   ├── pageRoutes.js        # Dashboard page & /devices mounting routes
 │       │   └── deviceRoutes.js      # GET /devices & POST /devices/add routes
+│       ├── services/                # Database query services (deviceService.js, brandService.js, etc.)
 │       ├── seeders/
 │       │   ├── deviceSeeder.js      # Seeds 8 initial device categories
 │       │   ├── brandSeeder.js       # Seeds 12 tech brands
-│       │   └── deviceBrandSeeder.js # Seeds 36 Device ↔ Brand associations
+│       │   ├── deviceBrandSeeder.js # Seeds 36 Device ↔ Brand associations
+│       │   ├── modelSeeder.js       # Seeds device models
+│       │   └── issueSeeder.js       # Seeds device-specific repair issues
 │       ├── views/                   # EJS UI Templates
 │       │   ├── devices/
 │       │   │   └── all-devices.ejs  # Devices DataTable with Add Device modal
@@ -88,15 +99,26 @@ repair-widget/
         │   ├── SearchBar.css
         │   ├── SidebarCart.tsx      # Sticky repair cart summary, tips & step navigation
         │   └── SidebarCart.css
+        ├── hooks/
+        │   ├── useModels.ts         # TanStack Query hook for device/brand models
+        │   └── useIssues.ts         # TanStack Query hook for device issues
+        ├── lib/
+        │   ├── axios.ts             # Configured Axios instance (VITE_API_URL, timeout)
+        │   └── queryClient.ts       # TanStack QueryClient configuration
+        ├── schemas/
+        │   └── detail.schema.ts     # Zod validation schema for contact details form
+        ├── services/
+        │   ├── model.service.ts     # Axios API service for models
+        │   └── issue.service.ts     # Axios API service for issues
         ├── screens/
-        │   ├── Devices.tsx          # Step 1: Device category selection
-        │   ├── Brands.tsx           # Step 2: Brand selection
-        │   ├── Models.tsx           # Step 3: Device/Brand-filtered model selection + empty state
-        │   ├── Issues.tsx           # Step 4: Multi-select issues filtered by Device/Brand + empty state
-        │   ├── Detail.tsx           # Step 5: Contact form with required field validation
+        │   ├── Devices.tsx          # Step 1: Device category selection (Fetch API)
+        │   ├── Brands.tsx           # Step 2: Brand selection (TanStack Query + Fetch API)
+        │   ├── Models.tsx           # Step 3: Model selection (useModels + Axios)
+        │   ├── Issues.tsx           # Step 4: Multi-select issues (useIssues + Axios)
+        │   ├── Detail.tsx           # Step 5: Contact form with Zod validation
         │   └── Detail.css
         ├── icons.tsx                # Centralized custom SVG icon components
-        ├── types.ts                 # RepairData & ContactDetails TypeScript interfaces
+        ├── types.ts                 # RepairData, ContactDetails & API item interfaces
         ├── data.ts                  # Mock relational datasets (devices, brands, models, issues)
         ├── App.tsx                  # Split-shell root controller, cascading reset & step state
         ├── App.css
