@@ -7,13 +7,15 @@ import Models from "./screens/Models";
 import Issues from "./screens/Issues";
 import SidebarCart from "./components/SidebarCart";
 import Detail from "./screens/Detail";
-import type { ContactDetails, RepairData, DeviceItem } from "./types";
+import type { ContactDetails, RepairData, DeviceItem, BrandItem, ModelItem, IssueItem } from "./types";
 
 function App() {
   const [repairData, setRepairData] = useState<RepairData>({
     deviceId: null,
     device: null,
+    brandId: null,
     brand: null,
+    modelId: null,
     model: null,
     issues: [],
   });
@@ -33,65 +35,95 @@ function App() {
   };
 
   const handleDeviceSelect = (device: DeviceItem) => {
-  setRepairData((prev) => {
-    const isSame = prev.deviceId === device._id;
-    return {
-      ...prev,
-      deviceId: isSame ? null : device._id,
-      device: isSame ? null : device.name,
-      brand: null,
-      model: null,
-      issues: [],
-    };
-  });
-};
-
-  const handleBrandSelect = (brand: string) => {
-    setRepairData((prev) => ({
-      ...prev,
-      brand: prev.brand === brand ? null : brand,
-      model: null,
-      issues: [],
-    }));
-  };
-
-  const handleModelSelect = (model: string) => {
-    setRepairData((prev) => ({
-      ...prev,
-      model: prev.model === model ? null : model,
-      issues: [],
-    }));
-  };
-
-  const handleIssuesSelect = (issue: string) => {
     setRepairData((prev) => {
-      const alreadySelected = prev.issues.includes(issue);
+      const isSame = prev.deviceId === device._id;
+      return {
+        ...prev,
+        deviceId: isSame ? null : device._id,
+        device: isSame ? null : device.name,
+        brandId: null,
+        brand: null,
+        modelId: null,
+        model: null,
+        issues: [],
+      };
+    });
+  };
+
+
+  const handleBrandSelect = (brand: BrandItem) => {
+    setRepairData((prev) => {
+      const isSame = prev.brandId === brand._id;
+      return {
+        ...prev,
+        brandId: isSame ? null : brand._id,
+        brand: isSame ? null : brand.name,
+        modelId: null,
+        model: null,
+        issues: [],
+      };
+    });
+  };
+
+  const handleModelSelect = (model: ModelItem) => {
+    setRepairData((prev) => {
+      const isSame = prev.modelId === model._id;
+      return {
+        ...prev,
+        modelId: isSame ? null : model._id,
+        model: isSame ? null : model.name,
+        issues: [],
+      };
+    });
+  };
+
+  const handleIssuesSelect = (issue: IssueItem) => {
+    setRepairData((prev) => {
+      const alreadySelected = prev.issues.includes(issue.name);
       return {
         ...prev,
         issues: alreadySelected
-          ? prev.issues.filter((item) => item !== issue)
-          : [...prev.issues, issue],
+          ? prev.issues.filter((item) => item !== issue.name)
+          : [...prev.issues, issue.name],
       };
     });
   };
 
   const handleRemoveItem = (key: string) => {
     if (key === "device") {
-      setRepairData({ deviceId: null, device: null, brand: null, model: null, issues: [] });
+      setRepairData({
+        deviceId: null,
+        device: null,
+        brandId: null,
+        brand: null,
+        modelId: null,
+        model: null,
+        issues: []
+      });
       handleSetCurrentStep(1);
     } else if (key === "brand") {
       setRepairData((prev) => ({
         ...prev,
+        brandId: null,
         brand: null,
+        modelId: null,
         model: null,
-        issues: [],
+        issues: []
       }));
       handleSetCurrentStep(2);
     } else if (key === "model") {
-      setRepairData((prev) => ({ ...prev, model: null, issues: [] }));
+      setRepairData((prev) => ({
+        ...prev,
+        modelId: null,
+        model: null,
+        issues: []
+      }));
       handleSetCurrentStep(3);
     } else if (key === "issues") {
-      setRepairData((prev) => ({ ...prev, issues: [] }));
+      setRepairData((prev) => ({
+        ...prev,
+        issues: []
+      }));
       handleSetCurrentStep(4);
     }
   };

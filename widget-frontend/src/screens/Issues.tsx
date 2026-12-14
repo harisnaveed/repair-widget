@@ -1,29 +1,28 @@
 import { useState } from "react";
 import Card from "../components/Card";
 import SearchBar from "../components/SearchBar";
-import { devices, brands, issues } from "../data";
 import { IssuesIcon } from "../icons";
-import type { RepairData } from "../types";
+import { useIssues } from "../hooks/useIssues";
+import type { IssueItem, RepairData } from "../types";
 
 interface IssuesProps {
   repairData: RepairData;
-  onIssuesSelect: (issue: string) => void;
+  onIssuesSelect: (issue: IssueItem) => void;
   setCurrentStep: (step: number) => void;
 }
 
 function Issues({ repairData, onIssuesSelect, setCurrentStep }: IssuesProps) {
-  const selectedDevice = devices.find((d) => d.title === repairData.device);
-  const selectedBrand = brands.find((b) => b.title === repairData.brand);
-
-  const filteredIssues = issues.filter(
-    (issue) =>
-      issue.deviceId === selectedDevice?.id &&
-      issue.brandId === selectedBrand?.id,
-  );
-
   const [searchQuery, setSearchQuery] = useState("");
-  const issuesAfterSearch = filteredIssues.filter((issue) =>
-    issue.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+
+const {
+  data: issues = [],
+  isLoading,
+  error,
+  refetch,
+} = useIssues(repairData.deviceId);
+
+  const issuesAfterSearch = issues.filter((issue) =>
+    issue.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
 
   const contextLabel = [repairData.device, repairData.brand, repairData.model]
@@ -57,7 +56,32 @@ function Issues({ repairData, onIssuesSelect, setCurrentStep }: IssuesProps) {
         onSearch={setSearchQuery}
       />
 
-      {filteredIssues.length === 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-37 animate-pulse rounded-2xl border border-slate-200 bg-white/70"
+            />
+          ))}
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50/70 p-6 text-center"
+        >
+          <p className="text-sm font-semibold text-red-700">
+            {error instanceof Error ? error.message : "Something went wrong"}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            Try Again
+          </button>
+        </div>
+      ) : issues.length === 0 ? (
         <div
           className="flex flex-col items-center rounded-2xl border border-dashed border-blue-200 bg-white px-6 py-10 text-center shadow-xs"
           role="status"
@@ -109,14 +133,14 @@ function Issues({ repairData, onIssuesSelect, setCurrentStep }: IssuesProps) {
       ) : (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {issuesAfterSearch.map((issue) => {
-            const isSelected = repairData.issues.includes(issue.title);
+            const isSelected = repairData.issues.includes(issue.name);
             return (
               <Card
-                key={issue.id}
+                key={issue._id}
                 className={isSelected ? "select" : ""}
                 icon={<IssuesIcon size={28} />}
-                title={issue.title}
-                onClick={() => onIssuesSelect(issue.title)}
+                title={issue.name}
+                onClick={() => onIssuesSelect(issue)}
               />
             );
           })}

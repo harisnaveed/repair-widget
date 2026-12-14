@@ -1,7 +1,9 @@
 export interface RepairData {
   deviceId: string | null;
   device: string | null;
+  brandId: string | null;
   brand: string | null;
+  modelId: string | null;
   model: string | null;
   issues: string[];
 }
@@ -35,6 +37,16 @@ export interface BrandItem {
 }
 
 export interface ModelItem {
+  _id: string;
+  name: string;
+  slug: string;
+  icon?: string;
+  description?: string;
+  status: "active" | "inactive";
+  order: number;
+}
+
+export interface IssueItem {
   _id: string;
   name: string;
   slug: string;

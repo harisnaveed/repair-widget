@@ -32,10 +32,10 @@ export function SidebarCart({
     (currentStep === 4 && repairData.issues.length === 0);
 
   const nextButtonLabels: Record<number, string> = {
-    1: "Next: choose brand",
-    2: "Next: choose model",
-    3: "Next: choose issue",
-    4: "Next: enter details",
+    1: "Next: Choose Brand",
+    2: "Next: Choose Model",
+    3: "Next: Choose Issues",
+    4: "Next: Enter Details",
   };
 
   const stepTips: Record<number, string> = {

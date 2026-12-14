@@ -9,8 +9,8 @@ import type { BrandItem, RepairData } from "../types";
 
 interface BrandsProps {
   repairData: RepairData;
-  onBrandSelect: (brand: string) => void;
-  setCurrentStep: (step: number) => void;
+  onBrandSelect: (brand: BrandItem) => void;
+  setCurrentStep: (step: number) => void; 
 }
 
 interface BrandsResponse {
@@ -115,7 +115,7 @@ function Brands({ repairData, onBrandSelect, setCurrentStep }: BrandsProps) {
                 className={isSelected ? "select" : ""}
                 icon={<BrandIcon size={28} />}
                 title={brand.name}
-                onClick={() => onBrandSelect(brand.name)}
+                onClick={() => onBrandSelect(brand)}
               />
             );
           })}

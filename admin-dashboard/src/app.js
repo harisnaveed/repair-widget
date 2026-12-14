@@ -7,6 +7,7 @@ import pageRoutes from "./routes/pageRoutes.js";
 import apiDeviceRoutes from "./routes/api/devices.js";
 import apiBrandRoutes from "./routes/api/brands.js";
 import apiModelRoutes from "./routes/api/models.js";
+import apiIssueRoutes from "./routes/api/issues.js";
 
 dotenv.config();
 
@@ -39,6 +40,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/devices", apiDeviceRoutes);
 app.use("/api/brands", apiBrandRoutes);
 app.use("/api/models", apiModelRoutes);
+app.use("/api/issues", apiIssueRoutes);
 app.use("/", pageRoutes);
 
 export default app;

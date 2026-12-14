@@ -1,6 +1,7 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import "./Detail.css";
 import { ForwardArrow } from "../icons";
+import { detailSchema } from "../schemas/detail.schema";
 import type { ContactDetails } from "../types";
 
 interface DetailProps {
@@ -16,11 +17,44 @@ export function Detail({
   onSubmit,
   setCurrentStep,
 }: DetailProps) {
-  const isDisabled =
-    !details.firstName.trim() ||
-    !details.lastName.trim() ||
-    !details.email.trim() ||
-    !details.phone.trim();
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ContactDetails, string>>
+  >({});
+
+  const handleFieldChange = (field: keyof ContactDetails, value: string) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    onDetailsChange(field, value);
+  };
+
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const result = detailSchema.safeParse(details);
+
+    if (!result.success) {
+      const fieldErrors: Partial<Record<keyof ContactDetails, string>> = {};
+      for (const issue of result.error.issues) {
+        const field = issue.path[0] as keyof ContactDetails;
+        if (!fieldErrors[field]) {
+          fieldErrors[field] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setErrors({});
+    onSubmit(e);
+  };
+
+  const inputClass = (field: keyof ContactDetails) =>
+    `detail-input w-full rounded-xl border bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 ${
+      errors[field]
+        ? "border-red-400"
+        : "border-slate-200 hover:border-slate-300"
+    }`;
 
   return (
     <section aria-label="Contact details" className="space-y-5">
@@ -45,8 +79,9 @@ export function Detail({
       </div>
 
       <form
+        noValidate
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7"
-        onSubmit={onSubmit}
+        onSubmit={handleFormSubmit}
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <div className="flex flex-col gap-1.5">
@@ -60,11 +95,16 @@ export function Detail({
               id="firstName"
               name="firstName"
               type="text"
-              className="detail-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+              className={inputClass("firstName")}
               placeholder="John"
               value={details.firstName}
-              onChange={(e) => onDetailsChange("firstName", e.target.value)}
+              onChange={(e) => handleFieldChange("firstName", e.target.value)}
             />
+            {errors.firstName && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.firstName}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -78,11 +118,16 @@ export function Detail({
               id="lastName"
               name="lastName"
               type="text"
-              className="detail-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+              className={inputClass("lastName")}
               placeholder="Doe"
               value={details.lastName}
-              onChange={(e) => onDetailsChange("lastName", e.target.value)}
+              onChange={(e) => handleFieldChange("lastName", e.target.value)}
             />
+            {errors.lastName && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.lastName}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -96,11 +141,16 @@ export function Detail({
               id="email"
               name="email"
               type="email"
-              className="detail-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+              className={inputClass("email")}
               placeholder="john@example.com"
               value={details.email}
-              onChange={(e) => onDetailsChange("email", e.target.value)}
+              onChange={(e) => handleFieldChange("email", e.target.value)}
             />
+            {errors.email && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.email}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -114,11 +164,16 @@ export function Detail({
               id="phone"
               name="phone"
               type="tel"
-              className="detail-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+              className={inputClass("phone")}
               placeholder="+1 (555) 000-0000"
               value={details.phone}
-              onChange={(e) => onDetailsChange("phone", e.target.value)}
+              onChange={(e) => handleFieldChange("phone", e.target.value)}
             />
+            {errors.phone && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.phone}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -132,23 +187,27 @@ export function Detail({
               id="message"
               name="message"
               rows={4}
-              className="detail-input min-h-[110px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+              className={`min-h-[110px] resize-y ${inputClass("message")}`}
               placeholder="Add any extra notes or details about your device..."
               value={details.message}
-              onChange={(e) => onDetailsChange("message", e.target.value)}
+              onChange={(e) => handleFieldChange("message", e.target.value)}
             />
+            {errors.message && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.message}
+              </p>
+            )}
           </div>
         </div>
 
         <div className="mt-6 flex justify-end">
           <button
             type="submit"
-            disabled={isDisabled}
-            className="detail-submit-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none sm:w-auto"
+            className="detail-submit-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition-all hover:bg-blue-700 sm:w-auto"
           >
             <span>Submit Request</span>
             <span className="detail-submit-arrow inline-flex">
-              <ForwardArrow size={16} />
+              <ForwardArrow />
             </span>
           </button>
         </div>
