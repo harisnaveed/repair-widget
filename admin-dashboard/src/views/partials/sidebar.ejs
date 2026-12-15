@@ -39,6 +39,33 @@
       </li>
       <li class="nav-item">
         <a
+          class="nav-link <%= typeof activePage !== 'undefined' && activePage === 'brands' ? 'active' : '' %>"
+          href="/brands"
+        >
+          <i class="bi bi-tags"></i>
+          <span>Brands</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link <%= typeof activePage !== 'undefined' && activePage === 'models' ? 'active' : '' %>"
+          href="/models"
+        >
+          <i class="bi bi-cpu"></i>
+          <span>Models</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link <%= typeof activePage !== 'undefined' && activePage === 'issues' ? 'active' : '' %>"
+          href="/issues"
+        >
+          <i class="bi bi-tools"></i>
+          <span>Issues</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
           class="nav-link <%= typeof activePage !== 'undefined' && activePage === 'tables' ? 'active' : '' %>"
           href="/tables"
         >

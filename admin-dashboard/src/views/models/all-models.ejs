@@ -1,0 +1,254 @@
+<%- include('../partials/header', { title: 'Models Management - RepairWidget Admin' }) %>
+<%- include('../partials/sidebar', { activePage: 'models' }) %>
+
+<!-- DataTables Bootstrap 5 CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.3/css/responsive.bootstrap5.min.css">
+
+<style>
+  div.dt-container .dt-search input {
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    border: 1px solid #dee2e6;
+    background-color: #f8fafc;
+  }
+  div.dt-container .dt-length select {
+    border-radius: 8px;
+    padding: 5px 28px 5px 12px;
+    font-size: 0.875rem;
+    border: 1px solid #dee2e6;
+  }
+  div.dt-container div.dt-layout-row {
+    padding: 12px 18px;
+  }
+  .table > :not(caption) > * > * {
+    padding: 12px 16px;
+  }
+</style>
+
+<div class="main-content">
+  <%- include('../partials/navbar') %>
+
+  <main class="page-body">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+      <div>
+        <h3 class="fw-bold text-dark mb-1">Models Management</h3>
+        <p class="text-muted mb-0 small">Manage specific device models (iPhone 15, Galaxy S24, etc.) linked to a device and brand.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 text-nowrap">
+          <i class="bi bi-file-earmark-arrow-down me-1"></i> Export
+        </button>
+        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#addModelModal">
+          <i class="bi bi-plus-lg me-1"></i> Add Model
+        </button>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-0">
+        <!-- Hidden template moved into DataTables top bar -->
+        <div id="modelFilterWrapper" class="d-none">
+          <form action="/models" method="GET" class="d-flex align-items-center gap-2 flex-wrap mb-0">
+            <select name="deviceId" class="form-select form-select-sm" style="width: auto; min-width: 150px; border-radius: 8px;">
+              <option value="">All Devices</option>
+              <% if (typeof devices !== 'undefined' && devices.length > 0) { %>
+                <% devices.forEach((device) => { %>
+                  <option value="<%= device._id %>" <%= String(device._id) === String(selectedDeviceId) ? 'selected' : '' %>>
+                    <%= device.name %>
+                  </option>
+                <% }) %>
+              <% } %>
+            </select>
+            <select name="brandId" class="form-select form-select-sm" style="width: auto; min-width: 150px; border-radius: 8px;">
+              <option value="">All Brands</option>
+              <% if (typeof brands !== 'undefined' && brands.length > 0) { %>
+                <% brands.forEach((brand) => { %>
+                  <option value="<%= brand._id %>" <%= String(brand._id) === String(selectedBrandId) ? 'selected' : '' %>>
+                    <%= brand.name %>
+                  </option>
+                <% }) %>
+              <% } %>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 text-nowrap">
+              <i class="bi bi-funnel me-1"></i> Filter
+            </button>
+          </form>
+        </div>
+        <div class="table-responsive p-3">
+          <table id="modelsTable" class="table table-hover align-middle w-100">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th>Model Name</th>
+                <th>Device</th>
+                <th>Brand</th>
+                <th>Slug</th>
+                <th>Status</th>
+                <th class="text-end" style="width: 110px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (typeof models !== 'undefined' && models.length > 0) { %>
+                <% models.forEach((model, index) => { %>
+                  <tr>
+                    <td>
+                      <span class="text-muted fw-bold small"><%= model.order || index + 1 %></span>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2.5">
+                        <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; font-size: 1.15rem;">
+                          <i class="bi <%= model.icon || 'bi-phone' %>"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark"><%= model.name %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-muted small fw-semibold"><%= model.device ? model.device.name : '—' %></td>
+                    <td class="text-muted small fw-semibold"><%= model.brand ? model.brand.name : '—' %></td>
+                    <td>
+                      <code class="text-primary small px-2 py-1 bg-light rounded border"><%= model.slug %></code>
+                    </td>
+                    <td>
+                      <% if (model.status === 'active') { %>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Active</span>
+                      <% } else { %>
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">Inactive</span>
+                      <% } %>
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-light border py-1 px-2 text-primary" title="View"><i class="bi bi-eye"></i></button>
+                        <button class="btn btn-light border py-1 px-2 text-dark" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-light border py-1 px-2 text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Model Modal -->
+  <div class="modal fade" id="addModelModal" tabindex="-1" aria-labelledby="addModelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-bottom">
+          <h5 class="modal-title fw-bold text-dark" id="addModelModalLabel">
+            <i class="bi bi-plus-circle me-1 text-primary"></i> Add New Model
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/models/add" method="POST">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label for="modelName" class="form-label fw-semibold small">Model Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="modelName" name="name" placeholder="e.g. iPhone 15 Pro" required>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="modelDevice" class="form-label fw-semibold small">Device <span class="text-danger">*</span></label>
+                <select id="modelDevice" name="device" class="form-select" required>
+                  <option value="">Select Device</option>
+                  <% devices.forEach((device) => { %>
+                    <option value="<%= device._id %>"><%= device.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-6">
+                <label for="modelBrand" class="form-label fw-semibold small">Brand <span class="text-danger">*</span></label>
+                <select id="modelBrand" name="brand" class="form-select" required>
+                  <option value="">Select Brand</option>
+                  <% brands.forEach((brand) => { %>
+                    <option value="<%= brand._id %>"><%= brand.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="modelDescription" class="form-label fw-semibold small">Description</label>
+              <textarea class="form-control" id="modelDescription" name="description" rows="2" placeholder="Brief description..."></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-8">
+                <label for="modelIcon" class="form-label fw-semibold small">Bootstrap Icon Class</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted" id="iconPreview"><i class="bi bi-phone"></i></span>
+                  <input type="text" class="form-control" id="modelIcon" name="icon" value="bi-phone" placeholder="e.g. bi-phone" oninput="updateIconPreview(this.value)">
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <label for="modelOrder" class="form-label fw-semibold small">Sort Order</label>
+                <input type="number" class="form-control" id="modelOrder" name="order" value="0" min="0">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold small d-block mb-2">Status</label>
+              <div class="d-flex gap-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="status" id="modelStatusActive" value="active" checked>
+                  <label class="form-check-label small" for="modelStatusActive">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Active</span>
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="status" id="modelStatusInactive" value="inactive">
+                  <label class="form-check-label small" for="modelStatusInactive">
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">Inactive</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light border-top">
+            <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Save Model</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- jQuery & DataTables JS -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/3.0.3/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/3.0.3/js/responsive.bootstrap5.min.js"></script>
+
+  <script>
+    function updateIconPreview(val) {
+      const icon = val.trim() ? (val.startsWith('bi-') ? val : 'bi-' + val) : 'bi-phone';
+      document.querySelector('#iconPreview i').className = 'bi ' + icon;
+    }
+
+    $(document).ready(function() {
+      $('#modelsTable').DataTable({
+        responsive: true,
+        pageLength: 10,
+        order: [[0, 'asc']],
+        columnDefs: [
+          { orderable: false, targets: [-1] }
+        ],
+        language: {
+          search: "",
+          searchPlaceholder: "Search models...",
+          lengthMenu: "_MENU_ per page"
+        },
+        initComplete: function() {
+          const filterHtml = $('#modelFilterWrapper').html();
+          const $searchWrap = $('#modelsTable_wrapper .dt-search');
+          $searchWrap.parent().addClass('d-flex align-items-center justify-content-end gap-3 flex-wrap');
+          $searchWrap.before(filterHtml);
+        }
+      });
+    });
+  </script>
+
+<%- include('../partials/footer') %>

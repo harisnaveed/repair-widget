@@ -1,12 +1,15 @@
 import Model from "../models/Model.js";
 
 /**
- * Fetch active models linked to a specific device and brand.
+ * Fetch models (optionally filtered by deviceId and/or brandId) with device and brand populated.
  */
 export const fetchModels = async (deviceId, brandId) => {
-  return await Model.find({
-    device: deviceId,
-    brand: brandId,
-    status: "active",
-  }).sort({ order: 1, createdAt: -1 });
+  const filter = {};
+  if (deviceId) filter.device = deviceId;
+  if (brandId) filter.brand = brandId;
+
+  return await Model.find(filter)
+    .populate("device")
+    .populate("brand")
+    .sort({ order: 1, createdAt: -1 });
 };

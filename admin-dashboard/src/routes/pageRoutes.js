@@ -1,5 +1,9 @@
 import { Router } from "express";
 import deviceRoutes from "./deviceRoutes.js";
+import brandRoutes from "./brandRoutes.js";
+import modelRoutes from "./modelRoutes.js";
+import issueRoutes from "./issueRoutes.js";
+import leadRoutes from "./leadRoutes.js";
 
 const pageRoutes = Router();
 
@@ -24,5 +28,9 @@ pageRoutes.get("/forms", (req, res) => {
 });
 
 pageRoutes.use("/devices", deviceRoutes);
+pageRoutes.use("/brands", brandRoutes);
+pageRoutes.use("/models", modelRoutes);
+pageRoutes.use("/issues", issueRoutes);
+pageRoutes.use("/leads", leadRoutes);
 
 export default pageRoutes;
