@@ -7,31 +7,48 @@ A modern, full-stack multi-step repair booking widget and administrative dashboa
 ## 🚀 Overview
 
 **RepairWidget** consists of two interconnected applications:
-1. **`widget-frontend`**: A responsive, 5-step customer repair quote & booking widget built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Vite**.
-2. **`admin-dashboard`**: An administrative portal and Express backend built with **Node.js**, **Express 5**, **EJS**, **Bootstrap 5 / DataTables**, and **MongoDB / Mongoose**.
+1. **`widget-frontend`**: A responsive, 5-step customer repair quote & booking widget built with **React 19**, **TypeScript**, **Tailwind CSS v4**, **TanStack Query**, **Axios**, **Zod**, and **Vite**.
+2. **`admin-dashboard`**: A session-authenticated administrative portal and Express 5 REST API built with **Node.js**, **Express 5**, **EJS**, **Bootstrap 5 / DataTables**, **Nodemailer**, and **MongoDB / Mongoose**.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack & Packages
+
+### Backend & Admin (`admin-dashboard`)
+* **Runtime:** Node.js (ES Modules `"type": "module"`)
+* **Web Framework:** Express 5 (`express` `^5.3.0`)
+* **Database & ODM:** MongoDB via Mongoose (`mongoose` `^9.11.4`)
+* **Authentication & Sessions:**
+  * `express-session` (`^1.19.0`) — Stateful server-side session management with `HttpOnly`, `SameSite=lax` cookies
+  * `connect-mongo` (`^6.0.0`) — Persists sessions in MongoDB (`sessions` collection)
+  * `bcrypt` (`^6.0.0`) — Password hashing (cost factor `12`) and verification
+* **Templating & UI:** EJS (`ejs` `^7.0.2`), Bootstrap 5.3, Bootstrap Icons, DataTables 2.1.8
+* **Email Notifications:** `nodemailer` (`^10.6.7`) for lead/booking notifications
+* **Utilities & Middleware:** `cors` (`^2.8.6`), `dotenv` (`^18.0.10`), `slugify` (`^1.6.9`), `nodemon` (`^3.1.14`)
 
 ### Frontend (`widget-frontend`)
 * **Framework:** React 19 (`^19.3.1`) + TypeScript (`~6.0.3`)
 * **Build Tool:** Vite (`^8.4.0`)
-* **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + modular component stylesheets
+* **Styling:** Tailwind CSS v4 (`@tailwindcss/vite` `^4.3.5`) + modular component stylesheets
 * **Data Fetching & Caching:** TanStack Query (`@tanstack/react-query` `^5.108.4` + `@tanstack/react-query-devtools`)
-* **HTTP Clients:** Axios (`axios` `^1.22.0` via [`src/lib/axios.ts`](widget-frontend/src/lib/axios.ts) for Models & Issues) and native Fetch API (Devices & Brands)
-* **Form Validation:** Zod (`zod` `^4.6.7` via [`src/schemas/detail.schema.ts`](widget-frontend/src/schemas/detail.schema.ts))
-* **Hooks & Services:** Custom hooks (`useModels`, `useIssues`) paired with API service modules (`model.service.ts`, `issue.service.ts`)
-* **Icons:** Custom inline SVG icon library ([`src/icons.tsx`](widget-frontend/src/icons.tsx)) with category icon mapping (`DeviceCategoryIcon`)
-* **Architecture:** Screen-based 5-step wizard (`Devices`, `Brands`, `Models`, `Issues`, `Detail`) paired with shared UI components (`Header`, `ProgressStepBar`, `Card`, `SearchBar`, `SidebarCart`)
+* **HTTP Clients:**
+  * Axios (`axios` `^1.22.0` via [`widget-frontend/src/lib/axios.ts`](widget-frontend/src/lib/axios.ts)) for Models, Issues & Leads
+  * Native Fetch API for Devices & Brands
+* **Form Validation:** Zod (`zod` `^4.6.7` via [`widget-frontend/src/schemas/detail.schema.ts`](widget-frontend/src/schemas/detail.schema.ts))
+* **Icons:** Custom inline SVG icon library ([`widget-frontend/src/icons.tsx`](widget-frontend/src/icons.tsx))
 
-### Backend & Admin (`admin-dashboard`)
-* **Runtime:** Node.js (ES Modules `"type": "module"`)
-* **Web Framework:** Express 5 (`^5.3.0`)
-* **Database:** MongoDB via Mongoose (`^9.11.4`)
-* **Templating:** EJS (`^7.0.2`)
-* **UI Theme:** Bootstrap 5 + DataTables 2.1.8 (with Responsive extension)
-* **Data Management:** Idempotent seeders for Devices, Brands, and Many-to-Many Device-Brand associations
+---
+
+## 🔐 Authentication Architecture (`admin-dashboard`)
+
+The admin dashboard uses **Stateful Session-Based Authentication** (OWASP-recommended for server-rendered Express + EJS apps):
+
+1. **Password Storage:** Admin credentials are stored in MongoDB (`User` model) with `password: { select: false }` hashed via `bcrypt` (12 salt rounds). Public registration is disabled; admins are created via [`adminSeeder.js`](admin-dashboard/src/seeders/adminSeeder.js).
+2. **Session Store:** `express-session` + `connect-mongo` stores active sessions in MongoDB (`repair_widget.sid` cookie, `httpOnly: true`, `sameSite: "lax"`, `secure: true` in production, 24-hour TTL).
+3. **Session Fixation Protection:** On login (`POST /login`), `req.session.regenerate()` creates a fresh session ID before saving `userId`.
+4. **Route Protection:** [`isAuthenticated`](admin-dashboard/src/middleware/authMiddleware.js) protects all dashboard routes (`/`, `/devices`, `/brands`, `/models`, `/issues`, `/leads`, `/settings`) and verifies the user exists, is `active`, and has `role === "admin"`.
+5. **Logout Modal:** Both the sidebar and top-bar profile menu trigger a Bootstrap `#logoutModal` confirmation dialog that submits `POST /logout`, destroys the MongoDB session, and clears the `repair_widget.sid` cookie.
+6. **Public Widget API:** `/api/devices`, `/api/brands`, `/api/models`, `/api/issues`, and `/api/leads` remain accessible to `widget-frontend` via CORS (`CLIENT_URL`).
 
 ---
 
@@ -42,45 +59,66 @@ repair-widget/
 ├── .gitignore
 ├── README.md
 │
-├── admin-dashboard/                 # Backend & Admin Dashboard
+├── admin-dashboard/                 # Backend API & Admin Dashboard
 │   ├── .env.example                 # Sample environment variables
 │   ├── package.json
 │   ├── public/
-│   │   ├── css/style.css
+│   │   ├── css/style.css            # Custom Bootstrap 5 theme
 │   │   └── js/dashboard.js
 │   └── src/
 │       ├── config/
-│       │   └── db.js                # Mongoose connection setup
+│       │   ├── db.js                # Mongoose connection setup
+│       │   └── mailer.js            # Nodemailer transporter config
 │       ├── controllers/
-│       │   ├── api/                 # JSON API controllers (Devices.js, Brands.js, etc.)
-│       │   └── DeviceController.js  # Admin panel device controller
+│       │   ├── api/                 # Public JSON API controllers (Devices, Brands, Models, Issues)
+│       │   ├── authController.js    # Login, session regeneration & logout
+│       │   ├── DeviceController.js
+│       │   ├── BrandController.js
+│       │   ├── ModelController.js
+│       │   ├── IssueController.js
+│       │   ├── LeadController.js
+│       │   ├── SettingController.js # Business & notification settings (GET/PUT)
+│       │   └── emailController.js
+│       ├── middleware/
+│       │   └── authMiddleware.js    # isAuthenticated session & role guard
 │       ├── models/
-│       │   ├── Device.js            # Device Mongoose schema + slugify hook
-│       │   ├── Brands.js            # Brand Mongoose schema + slugify hook
-│       │   ├── DeviceBrand.js       # Pivot collection (Many-to-Many Device ↔ Brand)
-│       │   ├── Model.js             # Model Mongoose schema (refs Device & Brand)
-│       │   └── Issues.js            # Issue Mongoose schema (refs Device)
+│       │   ├── User.js              # Admin/User schema (bcrypt password, role, status)
+│       │   ├── Setting.js           # Singleton business settings schema
+│       │   ├── Device.js            # Device category schema + slugify
+│       │   ├── Brands.js            # Brand schema + slugify
+│       │   ├── DeviceBrand.js       # Many-to-Many Device ↔ Brand pivot
+│       │   ├── Model.js             # Device model schema
+│       │   ├── Issues.js            # Repair issue schema
+│       │   └── Lead.js              # Customer repair lead schema
 │       ├── routes/
-│       │   ├── api/                 # Public JSON API routes (devices.js, brands.js, etc.)
-│       │   ├── pageRoutes.js        # Dashboard page & /devices mounting routes
-│       │   └── deviceRoutes.js      # GET /devices & POST /devices/add routes
-│       ├── services/                # Database query services (deviceService.js, brandService.js, etc.)
-│       ├── seeders/
-│       │   ├── deviceSeeder.js      # Seeds 8 initial device categories
-│       │   ├── brandSeeder.js       # Seeds 12 tech brands
-│       │   ├── deviceBrandSeeder.js # Seeds 36 Device ↔ Brand associations
-│       │   ├── modelSeeder.js       # Seeds device models
-│       │   └── issueSeeder.js       # Seeds device-specific repair issues
-│       ├── views/                   # EJS UI Templates
-│       │   ├── devices/
-│       │   │   └── all-devices.ejs  # Devices DataTable with Add Device modal
-│       │   ├── partials/            # header.ejs, navbar.ejs, sidebar.ejs, footer.ejs
-│       │   ├── dashboard.ejs        # Main dashboard overview
-│       │   ├── tables.ejs
-│       │   ├── products.ejs
-│       │   ├── modals.ejs
-│       │   └── forms.ejs
-│       ├── app.js                   # Express app, CORS, EJS, static & middleware setup
+│       │   ├── api/                 # Public JSON API routes
+│       │   ├── authRoutes.js        # GET /login, POST /login, POST /logout
+│       │   ├── pageRoutes.js        # Protected dashboard & CRUD routes
+│       │   ├── deviceRoutes.js
+│       │   ├── brandRoutes.js
+│       │   ├── modelRoutes.js
+│       │   ├── issueRoutes.js
+│       │   ├── leadRoutes.js
+│       │   └── settingRoutes.js     # GET /settings, PUT /settings
+│       ├── services/                # Business & DB query layer
+│       ├── seeders/                 # Idempotent database seeders
+│       │   ├── adminSeeder.js
+│       │   ├── settingSeeder.js
+│       │   ├── deviceSeeder.js
+│       │   ├── brandSeeder.js
+│       │   ├── deviceBrandSeeder.js
+│       │   ├── modelSeeder.js
+│       │   └── issueSeeder.js
+│       ├── views/                   # EJS Templates
+│       │   ├── auth/login.ejs       # Admin login page
+│       │   ├── settings/index.ejs   # Business settings form (PUT /settings)
+│       │   ├── devices/all-devices.ejs
+│       │   ├── brands/all-brands.ejs
+│       │   ├── models/all-models.ejs
+│       │   ├── issues/all-issues.ejs
+│       │   ├── partials/            # header.ejs, navbar.ejs, sidebar.ejs, footer.ejs (#logoutModal)
+│       │   └── dashboard.ejs
+│       ├── app.js                   # Express app, CORS, session store, EJS & routes
 │       └── server.js                # Server entry point
 │
 └── widget-frontend/                 # Customer-Facing Repair Widget
@@ -89,139 +127,113 @@ repair-widget/
     ├── vite.config.ts
     ├── index.html
     └── src/
-        ├── components/
-        │   ├── Card.tsx             # Accessible selectable card (keyboard & aria-pressed)
-        │   ├── Card.css
-        │   ├── Header.tsx           # Sticky header with logo, ProgressStepBar & Help popover
-        │   ├── ProgressStepBar.tsx  # 5-step progress indicator (click back to done steps)
-        │   ├── ProgressStepBar.css
-        │   ├── SearchBar.tsx        # Search input UI with context badge pill
-        │   ├── SearchBar.css
-        │   ├── SidebarCart.tsx      # Sticky repair cart summary, tips & step navigation
-        │   └── SidebarCart.css
-        ├── hooks/
-        │   ├── useModels.ts         # TanStack Query hook for device/brand models
-        │   └── useIssues.ts         # TanStack Query hook for device issues
-        ├── lib/
-        │   ├── axios.ts             # Configured Axios instance (VITE_API_URL, timeout)
-        │   └── queryClient.ts       # TanStack QueryClient configuration
-        ├── schemas/
-        │   └── detail.schema.ts     # Zod validation schema for contact details form
-        ├── services/
-        │   ├── model.service.ts     # Axios API service for models
-        │   └── issue.service.ts     # Axios API service for issues
-        ├── screens/
-        │   ├── Devices.tsx          # Step 1: Device category selection (Fetch API)
-        │   ├── Brands.tsx           # Step 2: Brand selection (TanStack Query + Fetch API)
-        │   ├── Models.tsx           # Step 3: Model selection (useModels + Axios)
-        │   ├── Issues.tsx           # Step 4: Multi-select issues (useIssues + Axios)
-        │   ├── Detail.tsx           # Step 5: Contact form with Zod validation
-        │   └── Detail.css
-        ├── icons.tsx                # Centralized custom SVG icon components
-        ├── types.ts                 # RepairData, ContactDetails & API item interfaces
-        ├── data.ts                  # Mock relational datasets (devices, brands, models, issues)
-        ├── App.tsx                  # Split-shell root controller, cascading reset & step state
-        ├── App.css
-        ├── index.css                # Tailwind CSS v4 entry & theme variables
-        └── main.tsx                 # React DOM mount point
+        ├── components/              # Card, Header, ProgressStepBar, SearchBar, SidebarCart
+        ├── hooks/                   # useBrands, useModels, useIssues (TanStack Query)
+        ├── lib/                     # axios.ts, queryClient.ts
+        ├── schemas/                 # detail.schema.ts (Zod)
+        ├── services/                # api.ts, model.service.ts, issue.service.ts, lead.service.ts
+        ├── screens/                 # Devices, Brands, Models, Issues, Detail
+        ├── icons.tsx
+        ├── types.ts
+        ├── App.tsx
+        └── main.tsx
 ```
 
 ---
 
-## ⚡ Getting Started
+## ⚡ Getting Started (Clone & Run)
 
 ### Prerequisites
+* [Git](https://git-scm.com/)
 * [Node.js](https://nodejs.org/) (v18 or higher recommended)
-* [MongoDB](https://www.mongodb.com/) (running locally or MongoDB Atlas connection URI)
+* [MongoDB](https://www.mongodb.com/) (running locally or MongoDB Atlas URI)
 
 ---
 
-### 1. Setting Up the Admin Dashboard (`admin-dashboard`)
+### 1. Clone the Repository
+```bash
+git clone https://github.com/harisnaveed/repair-widget.git
+cd repair-widget
+```
 
-1. Navigate to the admin dashboard directory:
+---
+
+### 2. Setting Up `admin-dashboard` (Backend & Admin Panel)
+
+1. Navigate to `admin-dashboard` and install dependencies:
    ```bash
    cd admin-dashboard
-   ```
-
-2. Install dependencies:
-   ```bash
    npm install
    ```
 
-3. Configure environment variables:
+2. Create your `.env` file from `.env.example`:
    ```bash
    cp .env.example .env
    ```
-   Ensure your `.env` contains:
+   Update `.env` with your configuration:
    ```env
    PORT=3000
    MODE=development
    CLIENT_URL=http://localhost:5173
    MONGODB_URI=mongodb://127.0.0.1:27017/repair_widget
+   SESSION_SECRET=your-long-random-session-secret
+
+   ADMIN_EMAIL="admin@repairwidget.com"
+   EMAIL_USER=your-email@gmail.com
+   EMAIL_PASS=your-email-app-password
    ```
 
-4. Seed initial database records:
+3. Seed the database and create the default admin account:
    ```bash
    npm run seed:all
+   npm run seed:admin
    ```
-   *Seeds 8 Device categories, 12 Tech Brands, and 36 Many-to-Many Device-Brand links.*
+   *Default seeded admin credentials:*
+   * **Email:** `admin@repairwidget.com`
+   * **Password:** `Admin@123`
 
-5. Start the development server:
+4. Start the backend/admin server:
    ```bash
    npm run dev
    ```
-   Admin dashboard runs at: **http://localhost:3000**
+   Admin dashboard runs at **http://localhost:3000** (redirects to `/login` when unauthenticated).
 
 ---
 
-### 2. Setting Up the Customer Widget (`widget-frontend`)
+### 3. Setting Up `widget-frontend` (Customer Repair Widget)
 
-1. Open a new terminal and navigate to the frontend directory:
+1. Open a new terminal, navigate to `widget-frontend`, and install dependencies:
    ```bash
    cd widget-frontend
+   npm install
    ```
 
-2. Install dependencies:
-   ```bash
-   npm install
+2. Create `widget-frontend/.env` and set the backend API URL:
+   ```env
+   VITE_API_URL=http://localhost:3000/api
    ```
 
 3. Start the Vite development server:
    ```bash
    npm run dev
    ```
-   Widget frontend runs at: **http://localhost:5173**
-
-4. Build for production:
-   ```bash
-   npm run build
-   ```
+   Widget frontend runs at **http://localhost:5173**.
 
 ---
 
-## 🎯 Key Features & Current Implementation Status
-
-### Customer Repair Widget (`widget-frontend`)
-* **5-Step Guided Flow:**
-  1. **Device** (`Devices.tsx`) — Select device category (`Smartphone`, `Tablet`, `Laptop`, `Smartwatch`, `Desktop`).
-  2. **Brand** (`Brands.tsx`) — Select manufacturer (`Apple`, `Samsung`, `Google`, `Motorola`, `OnePlus`, `Huawei`).
-  3. **Model** (`Models.tsx`) — Filtered by selected device & brand, with an empty-state fallback screen.
-  4. **Issue** (`Issues.tsx`) — Multi-select issues filtered by selected device & brand, with an empty-state fallback screen.
-  5. **Details** (`Detail.tsx`) — Contact form (`firstName`, `lastName`, `email`, `phone`, `message`) with required-field validation.
-* **Reactive Split-Shell Cart (`SidebarCart.tsx`):**
-  * Sticky sidebar dynamically lists selected Device, Brand, Model, and multi-select Issues, plus a dashed prompt for the next pending step.
-  * Removing an earlier item cascades and resets dependent downstream selections while jumping back to that step.
-  * Step-aware helper tips and Next/Back CTA controls.
-* **Accessible Card UI (`Card.tsx`):** Keyboard navigation (`Enter` / `Space`), `aria-pressed` state, and animated check badge.
-* **Interactive Header (`Header.tsx` & `ProgressStepBar.tsx`):** Clickable completed steps for quick backward navigation and a "Need help?" support popover.
-* **Current Scope Notes:**
-  * Currently powered by local mock datasets in `src/data.ts` (API integration with `admin-dashboard` is pending; form submission logs `orderPayload` to the browser console).
-  * `SearchBar.tsx` provides the search bar UI and context pill, with live text filtering not yet wired into screen state.
+## 🎯 Key Features
 
 ### Admin Dashboard (`admin-dashboard`)
-* **Devices Management (`/devices`):** Responsive DataTable with sorting, search, pagination, and an Add Device modal (`POST /devices/add`) featuring live Bootstrap Icon preview.
-* **Many-to-Many Pivot Architecture:** `Device`, `Brand`, and `DeviceBrand` Mongoose schemas with `slugify` hooks and duplicate-pairing protection.
-* **Automated Seed Scripts:** Idempotent upserts for Devices, Brands, and Device-Brand pairs.
+* **Session Authentication:** Protected admin panel with `/login`, `/logout` confirmation modal, MongoDB-backed sessions, and role/status checks.
+* **Catalog Management:** Manage Devices, Brands, Device-Brand associations, Models, and Issues via DataTables UIs.
+* **Business Settings (`/settings`):** Manage `business_name`, `email`, `phone`, `address`, `map_link`, and `admin_notification_email` via `GET /settings` and `PUT /settings`.
+* **Leads & Email Notifications:** Stores customer repair inquiries in MongoDB and sends email notifications via Nodemailer.
+
+### Customer Repair Widget (`widget-frontend`)
+* **5-Step Guided Wizard:** `Devices` → `Brands` → `Models` → `Issues` (multi-select) → `Details`.
+* **Live API Integration:** Loads Devices, Brands, Models, and Issues from `admin-dashboard` and submits Leads to `POST /api/leads`.
+* **Live Search & Cascading Cart:** Real-time filtering on selection screens and sticky `SidebarCart` that resets downstream choices when an earlier step is changed.
+* **Zod Form Validation:** Validates customer contact details before submission.
 
 ---
 
@@ -232,10 +244,14 @@ repair-widget/
 | :--- | :--- |
 | `npm run dev` | Starts server with `nodemon` live-reload |
 | `npm start` | Starts server with `node` |
-| `npm run seed:devices` | Seeds device types into MongoDB |
-| `npm run seed:brands` | Seeds brand types into MongoDB |
+| `npm run seed:devices` | Seeds device categories |
+| `npm run seed:brands` | Seeds tech brands |
 | `npm run seed:device-brands` | Seeds Device ↔ Brand pivot links |
-| `npm run seed:all` / `npm run seed` | Runs all seeders in sequence |
+| `npm run seed:models` | Seeds device models |
+| `npm run seed:issues` | Seeds repair issues |
+| `npm run seed:settings` | Seeds default business settings |
+| `npm run seed:admin` | Seeds default admin user (`admin@repairwidget.com` / `Admin@123`) |
+| `npm run seed:all` / `npm run seed` | Runs catalog & settings seeders in sequence |
 
 ### In `widget-frontend/`:
 | Command | Description |
