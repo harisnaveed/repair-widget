@@ -1,6 +1,6 @@
-# 🔧 RepairWidget
+# 🔧 RepairWidget — Open-Source Device Repair Booking Widget & Admin Dashboard
 
-A modern, full-stack multi-step repair booking widget and administrative dashboard for electronics and device repair businesses.
+An open-source, full-stack **multi-step device repair booking widget**, **repair quote intake form**, and **repair shop admin dashboard** built for phone, laptop, tablet, smartwatch, and electronics repair businesses. Designed as a self-hosted, customizable open-source alternative to proprietary repair shop widgets.
 
 <p align="left">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
@@ -278,6 +278,11 @@ cd repair-widget
 | `npm run build` | Compiles TypeScript (`tsc -b`) and builds production bundle (`vite build`) |
 | `npm run lint` | Runs ESLint across the frontend codebase |
 | `npm run preview` | Previews the production build locally |
+
+---
+
+## 🏷️ Use Cases & Topics
+Ideal for **cell phone repair shops**, **computer & laptop repair stores**, **electronics service centers**, and **multi-step repair quote intake** workflows (open-source RepairDesk / RepairShopr widget alternative built with React, TypeScript, Node.js, Express, and MongoDB).
 
 ---
 

@@ -1,6 +1,6 @@
 # RepairWidget Frontend (`widget-frontend`)
 
-Customer-facing 5-step device repair quote and booking widget built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Vite**.
+Open-source, embeddable **5-step device repair quote and booking widget** for smartphone, tablet, laptop, smartwatch, and desktop repair shops—built with **React 19**, **TypeScript**, **Tailwind CSS v4**, **TanStack Query**, **Axios**, **Zod**, and **Vite**.
 
 ---
 
@@ -63,6 +63,11 @@ npm run lint
 # Preview production build
 npm run preview
 ```
+
+---
+
+## 🏷️ Topics & Use Cases
+Ideal for **device repair booking**, **online repair quote calculators**, **cell phone & laptop repair intake forms**, and **React TypeScript multi-step wizard** UIs.
 
 ---
 

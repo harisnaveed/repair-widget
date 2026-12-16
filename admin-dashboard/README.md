@@ -1,6 +1,6 @@
 # RepairWidget Admin Dashboard & Backend API (`admin-dashboard`)
 
-Administrative portal and Express 5 REST API for **RepairWidget**, built with **Node.js (ES Modules)**, **Express 5**, **EJS**, **Bootstrap 5**, **DataTables**, and **MongoDB / Mongoose**.
+Open-source **repair shop management backend**, **REST API**, and **session-authenticated admin dashboard** for electronics, smartphone, and computer repair businesses—built with **Node.js (ES Modules)**, **Express 5**, **EJS**, **Bootstrap 5**, **DataTables**, and **MongoDB / Mongoose**.
 
 ---
 
@@ -181,3 +181,8 @@ admin-dashboard/
 | `npm run seed:settings` | Seed default business settings |
 | `npm run seed:admin` | Seed default admin user |
 | `npm run seed:all` / `npm run seed` | Run catalog & settings seeders |
+
+---
+
+## 🏷️ Topics & Use Cases
+Built for **repair shop management**, **device repair ticket & lead tracking**, **repair quote catalog administration**, and **Node.js Express MongoDB session authentication**.
