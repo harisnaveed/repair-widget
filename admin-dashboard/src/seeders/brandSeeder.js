@@ -2,7 +2,7 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import slugify from "slugify";
 import connectDB from "../config/db.js";
-import Brand from "../models/Brands.js";
+import Brand from "../models/Brand.js";
 
 const brands = [
   {
@@ -15,28 +15,32 @@ const brands = [
   {
     name: "Samsung",
     icon: "bi-phone",
-    description: "Galaxy smartphones, Galaxy Tabs, Galaxy Watches, and laptops.",
+    description:
+      "Galaxy smartphones, Galaxy Tabs, Galaxy Watches, and laptops.",
     status: "active",
     order: 2,
   },
   {
     name: "Google",
     icon: "bi-google",
-    description: "Google Pixel smartphones, Pixel Fold, Pixel Tablets, and accessories.",
+    description:
+      "Google Pixel smartphones, Pixel Fold, Pixel Tablets, and accessories.",
     status: "active",
     order: 3,
   },
   {
     name: "Huawei",
     icon: "bi-phone",
-    description: "Huawei P & Mate series phones, MatePads, and smart wearables.",
+    description:
+      "Huawei P & Mate series phones, MatePads, and smart wearables.",
     status: "active",
     order: 4,
   },
   {
     name: "Xiaomi",
     icon: "bi-phone",
-    description: "Xiaomi, Redmi, and POCO smartphones, tablets, and smart devices.",
+    description:
+      "Xiaomi, Redmi, and POCO smartphones, tablets, and smart devices.",
     status: "active",
     order: 5,
   },
@@ -50,7 +54,8 @@ const brands = [
   {
     name: "Sony",
     icon: "bi-controller",
-    description: "Xperia smartphones, PlayStation gaming consoles, and audio devices.",
+    description:
+      "Xperia smartphones, PlayStation gaming consoles, and audio devices.",
     status: "active",
     order: 7,
   },
@@ -64,7 +69,8 @@ const brands = [
   {
     name: "HP",
     icon: "bi-laptop",
-    description: "HP Spectre, Envy, Pavilion laptops, and OMEN gaming desktops.",
+    description:
+      "HP Spectre, Envy, Pavilion laptops, and OMEN gaming desktops.",
     status: "active",
     order: 9,
   },
@@ -101,7 +107,7 @@ const seedBrands = async () => {
       await Brand.findOneAndUpdate(
         { name: brand.name },
         { ...brand, slug },
-        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       );
       console.log(`  ✓ Seeded: ${brand.name}`);
     }

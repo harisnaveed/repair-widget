@@ -108,7 +108,10 @@
     <div class="sidebar-heading">Settings</div>
     <ul class="nav flex-column">
       <li class="nav-item">
-        <a class="nav-link" href="#">
+        <a
+          class="nav-link <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'active' : '' %>"
+          href="/settings"
+        >
           <i class="bi bi-gear-fill"></i>
           <span>Settings</span>
         </a>
@@ -120,7 +123,12 @@
         </a>
       </li>
       <li class="nav-item">
-        <a class="nav-link text-danger" href="#">
+        <a
+          class="nav-link text-danger"
+          href="#"
+          data-bs-toggle="modal"
+          data-bs-target="#logoutModal"
+        >
           <i class="bi bi-box-arrow-right text-danger"></i>
           <span>Logout</span>
         </a>

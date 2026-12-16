@@ -2,7 +2,7 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import connectDB from "../config/db.js";
 import Device from "../models/Device.js";
-import Brand from "../models/Brands.js";
+import Brand from "../models/Brand.js";
 import DeviceBrand from "../models/DeviceBrand.js";
 
 // Many-to-Many Mappings: Device Name -> Array of Brand Names
@@ -39,7 +39,9 @@ const seedDeviceBrands = async () => {
 
     let seededCount = 0;
 
-    for (const [deviceName, brandNames] of Object.entries(deviceBrandMappings)) {
+    for (const [deviceName, brandNames] of Object.entries(
+      deviceBrandMappings,
+    )) {
       const deviceId = deviceMap.get(deviceName);
 
       if (!deviceId) {
@@ -64,7 +66,7 @@ const seedDeviceBrands = async () => {
             status: "active",
             order: index + 1,
           },
-          { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+          { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
         );
 
         console.log(`  ✓ Linked: ${deviceName} ↔ ${brandName}`);

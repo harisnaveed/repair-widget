@@ -1,0 +1,172 @@
+<%- include('../partials/header', { title: 'Settings - RepairWidget Admin' }) %>
+<%- include('../partials/sidebar', { activePage: 'settings' }) %>
+
+<div class="main-content">
+  <%- include('../partials/navbar') %>
+
+  <main class="page-body">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+      <div>
+        <h3 class="fw-bold text-dark mb-1">Business Settings</h3>
+        <p class="text-muted mb-0 small">Manage your business contact information, location map link, and notification email.</p>
+      </div>
+    </div>
+
+    <div id="settingsAlert" class="alert d-none align-items-center gap-2 mb-4" role="alert">
+      <i id="settingsAlertIcon" class="bi"></i>
+      <span id="settingsAlertMessage"></span>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <form id="settingsForm">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label for="business_name" class="form-label fw-semibold small text-dark">
+                Business Name <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="business_name"
+                name="business_name"
+                value="<%= settings.business_name || '' %>"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold small text-dark">
+                Business Email
+              </label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                value="<%= settings.email || '' %>"
+                placeholder="support@example.com"
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="phone" class="form-label fw-semibold small text-dark">
+                Phone Number
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="phone"
+                name="phone"
+                value="<%= settings.phone || '' %>"
+                placeholder="+1 (555) 123-4567"
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="admin_notification_email" class="form-label fw-semibold small text-dark">
+                Admin Notification Email
+              </label>
+              <input
+                type="email"
+                class="form-control"
+                id="admin_notification_email"
+                name="admin_notification_email"
+                value="<%= settings.admin_notification_email || '' %>"
+                placeholder="admin@example.com"
+              >
+            </div>
+
+            <div class="col-12">
+              <label for="address" class="form-label fw-semibold small text-dark">
+                Business Address
+              </label>
+              <textarea
+                class="form-control"
+                id="address"
+                name="address"
+                rows="2"
+                placeholder="123 Repair Street, Tech City"
+              ><%= settings.address || '' %></textarea>
+            </div>
+
+            <div class="col-12">
+              <label for="map_link" class="form-label fw-semibold small text-dark">
+                Google Maps Link
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="map_link"
+                name="map_link"
+                value="<%= settings.map_link || '' %>"
+                placeholder="https://maps.google.com/?q=..."
+              >
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" id="saveSettingsBtn" class="btn btn-primary px-4 fw-semibold">
+              <i class="bi bi-check-lg me-1"></i> Save Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const settingsForm = document.getElementById("settingsForm");
+    const saveBtn = document.getElementById("saveSettingsBtn");
+    const alertBox = document.getElementById("settingsAlert");
+    const alertIcon = document.getElementById("settingsAlertIcon");
+    const alertMessage = document.getElementById("settingsAlertMessage");
+
+    const showAlert = (type, message) => {
+      alertBox.className = `alert alert-${type} d-flex align-items-center gap-2 mb-4`;
+      alertIcon.className =
+        type === "success" ? "bi bi-check-circle-fill" : "bi bi-exclamation-circle-fill";
+      alertMessage.textContent = message;
+    };
+
+    settingsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
+      const payload = {
+        business_name: document.getElementById("business_name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        address: document.getElementById("address").value,
+        map_link: document.getElementById("map_link").value,
+        admin_notification_email: document.getElementById("admin_notification_email").value,
+      };
+
+      try {
+        const res = await fetch("/settings", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await res.json();
+        if (!res.ok || !result.success) {
+          throw new Error(result.message || "Failed to update settings");
+        }
+
+        showAlert("success", result.message || "Settings updated successfully");
+      } catch (err) {
+        showAlert("danger", err.message || "Something went wrong");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Save Settings';
+      }
+    });
+  </script>
+
+<%- include('../partials/footer') %>
