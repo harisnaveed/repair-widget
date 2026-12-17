@@ -98,9 +98,28 @@
                     </td>
                     <td class="text-end">
                       <div class="btn-group btn-group-sm">
-                        <button class="btn btn-light border py-1 px-2 text-primary" title="View"><i class="bi bi-eye"></i></button>
-                        <button class="btn btn-light border py-1 px-2 text-dark" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="btn btn-light border py-1 px-2 text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        <button
+                          type="button"
+                          class="btn btn-light border py-1 px-2 text-dark edit-brand-btn"
+                          title="Edit"
+                          data-id="<%= brand._id %>"
+                          data-name="<%= brand.name %>"
+                          data-description="<%= brand.description || '' %>"
+                          data-icon="<%= brand.icon || 'bi-phone' %>"
+                          data-order="<%= brand.order || 0 %>"
+                          data-status="<%= brand.status || 'active' %>"
+                          data-bs-toggle="modal"
+                          data-bs-target="#editBrandModal"
+                        ><i class="bi bi-pencil"></i></button>
+                        <button
+                          type="button"
+                          class="btn btn-light border py-1 px-2 text-danger delete-brand-btn"
+                          title="Delete"
+                          data-id="<%= brand._id %>"
+                          data-name="<%= brand.name %>"
+                          data-bs-toggle="modal"
+                          data-bs-target="#deleteBrandModal"
+                        ><i class="bi bi-trash"></i></button>
                       </div>
                     </td>
                   </tr>
@@ -173,6 +192,89 @@
     </div>
   </div>
 
+  <!-- Edit Brand Modal -->
+  <div class="modal fade" id="editBrandModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-bottom">
+          <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square me-1 text-primary"></i> Edit Brand</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editBrandForm" method="POST">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Brand Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="editBrandName" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Description</label>
+              <textarea class="form-control" id="editBrandDescription" name="description" rows="3"></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-8">
+                <label class="form-label fw-semibold small">Bootstrap Icon Class</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted" id="editIconPreview"><i class="bi bi-phone"></i></span>
+                  <input type="text" class="form-control" id="editBrandIcon" name="icon" oninput="updateEditIconPreview(this.value)">
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label fw-semibold small">Sort Order</label>
+                <input type="number" class="form-control" id="editBrandOrder" name="order" min="0">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold small">Status</label>
+              <select id="editBrandStatus" name="status" class="form-select">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer bg-light border-top">
+            <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Update Brand</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Brand Modal -->
+  <div class="modal fade" id="deleteBrandModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">Delete Brand?</h6>
+          <p class="text-muted small mb-3">Are you sure you want to delete <strong id="deleteBrandName"></strong>?</p>
+          <form id="deleteBrandForm" method="POST" class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-light border btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div id="feedbackIconWrap" class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i id="feedbackIcon" class="bi"></i>
+          </div>
+          <h6 id="feedbackTitle" class="fw-bold text-dark mb-1"></h6>
+          <p id="feedbackMessage" class="text-muted small mb-3"></p>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- jQuery & DataTables JS -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
@@ -184,6 +286,11 @@
     function updateIconPreview(val) {
       const icon = val.trim() ? (val.startsWith('bi-') ? val : 'bi-' + val) : 'bi-phone';
       document.querySelector('#iconPreview i').className = 'bi ' + icon;
+    }
+
+    function updateEditIconPreview(val) {
+      const icon = val.trim() ? (val.startsWith('bi-') ? val : 'bi-' + val) : 'bi-phone';
+      document.querySelector('#editIconPreview i').className = 'bi ' + icon;
     }
 
     $(document).ready(function() {
@@ -200,6 +307,39 @@
           lengthMenu: "_MENU_ per page"
         }
       });
+
+      $('#brandsTable').on('click', '.edit-brand-btn', function() {
+        const btn = $(this);
+        $('#editBrandForm').attr('action', '/brands/edit/' + btn.data('id'));
+        $('#editBrandName').val(btn.data('name'));
+        $('#editBrandDescription').val(btn.data('description'));
+        $('#editBrandIcon').val(btn.data('icon'));
+        updateEditIconPreview(btn.data('icon') || 'bi-phone');
+        $('#editBrandOrder').val(btn.data('order'));
+        $('#editBrandStatus').val(btn.data('status'));
+      });
+
+      $('#brandsTable').on('click', '.delete-brand-btn', function() {
+        const btn = $(this);
+        $('#deleteBrandForm').attr('action', '/brands/delete/' + btn.data('id'));
+        $('#deleteBrandName').text(btn.data('name'));
+      });
+
+      const successMsg = <%- JSON.stringify(typeof successMsg !== 'undefined' ? successMsg : '') %>;
+      const errorMsg = <%- JSON.stringify(typeof errorMsg !== 'undefined' ? errorMsg : '') %>;
+      if (successMsg || errorMsg) {
+        const isSuccess = Boolean(successMsg);
+        $('#feedbackIconWrap')
+          .toggleClass('bg-success-subtle text-success', isSuccess)
+          .toggleClass('bg-danger-subtle text-danger', !isSuccess);
+        $('#feedbackIcon')
+          .toggleClass('bi-check-circle-fill', isSuccess)
+          .toggleClass('bi-x-circle-fill', !isSuccess);
+        $('#feedbackTitle').text(isSuccess ? 'Success' : 'Error');
+        $('#feedbackMessage').text(successMsg || errorMsg);
+        new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+        window.history.replaceState({}, document.title, '/brands');
+      }
     });
   </script>
 

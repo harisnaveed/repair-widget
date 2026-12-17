@@ -1,28 +1,16 @@
 import { Router } from "express";
-import Device from "../models/Device.js";
-import { getDevices } from "../controllers/DeviceController.js";
+import {
+  getDevices,
+  addDevice,
+  editDevice,
+  removeDevice,
+} from "../controllers/DeviceController.js";
 
 const deviceRoutes = Router();
 
-// GET /devices - Display all devices
 deviceRoutes.get("/", getDevices);
-
-// POST /devices - Create new device
-deviceRoutes.post("/add", async (req, res) => {
-  try {
-    const { name, description, icon, status, order } = req.body;
-    await Device.create({
-      name,
-      description,
-      icon: icon || "bi-phone",
-      status: status || "active",
-      order: order ? Number(order) : 0,
-    });
-    res.redirect("/devices");
-  } catch (error) {
-    console.error("Error creating device:", error);
-    res.redirect("/devices");
-  }
-});
+deviceRoutes.post("/add", addDevice);
+deviceRoutes.post("/edit/:id", editDevice);
+deviceRoutes.post("/delete/:id", removeDevice);
 
 export default deviceRoutes;

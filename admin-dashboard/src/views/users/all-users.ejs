@@ -1,0 +1,403 @@
+<%- include('../partials/header', { title: 'Users Management - RepairWidget Admin' }) %>
+<%- include('../partials/sidebar', { activePage: 'users' }) %>
+
+<!-- DataTables Bootstrap 5 CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.3/css/responsive.bootstrap5.min.css">
+
+<style>
+  div.dt-container .dt-search input {
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    border: 1px solid #dee2e6;
+    background-color: #f8fafc;
+  }
+  div.dt-container .dt-length select {
+    border-radius: 8px;
+    padding: 5px 28px 5px 12px;
+    font-size: 0.875rem;
+    border: 1px solid #dee2e6;
+  }
+  div.dt-container div.dt-layout-row {
+    padding: 12px 18px;
+  }
+  .table > :not(caption) > * > * {
+    padding: 12px 16px;
+  }
+</style>
+
+<div class="main-content">
+  <%- include('../partials/navbar') %>
+
+  <main class="page-body">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+      <div>
+        <h3 class="fw-bold text-dark mb-1">Users Management</h3>
+        <p class="text-muted mb-0 small">Manage admin, manager, and staff accounts and their active status.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#addUserModal">
+          <i class="bi bi-plus-lg me-1"></i> Add User
+        </button>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-0">
+        <div class="table-responsive p-3">
+          <table id="usersTable" class="table table-hover align-middle w-100">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th class="text-end" style="width: 80px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (typeof users !== 'undefined' && users.length > 0) { %>
+                <% users.forEach((u, index) => { %>
+                  <% const isPrimaryAdmin = String(u._id) === String(firstUserId); %>
+                  <tr>
+                    <td><span class="text-muted fw-bold small"><%= index + 1 %></span></td>
+                    <td>
+                      <div class="fw-bold text-dark">
+                        <%= u.name %>
+                        <% if (isPrimaryAdmin) { %>
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size: 0.7rem;">Primary Admin</span>
+                        <% } %>
+                      </div>
+                    </td>
+                    <td class="text-muted small"><%= u.email %></td>
+                    <td>
+                      <span class="badge bg-light text-dark border text-capitalize px-2 py-1"><%= u.role %></span>
+                    </td>
+                    <td>
+                      <div class="form-check form-switch d-flex align-items-center gap-2 mb-0">
+                        <input
+                          class="form-check-input user-status-toggle"
+                          type="checkbox"
+                          role="switch"
+                          data-id="<%= u._id %>"
+                          <%= u.status === 'active' ? 'checked' : '' %>
+                          <%= isPrimaryAdmin ? 'disabled title="Primary admin cannot be disabled"' : '' %>
+                        >
+                        <span class="small fw-semibold status-label <%= u.status === 'active' ? 'text-success' : 'text-secondary' %>">
+                          <%= u.status === 'active' ? 'Active' : 'Inactive' %>
+                        </span>
+                      </div>
+                    </td>
+                    <td class="text-muted small">
+                      <%= u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—' %>
+                    </td>
+                    <td class="text-end">
+                      <div class="dropdown">
+                        <button class="btn btn-light btn-sm border px-2 py-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                          <li>
+                            <button
+                              type="button"
+                              class="dropdown-item small view-user-btn"
+                              data-name="<%= u.name %>"
+                              data-email="<%= u.email %>"
+                              data-role="<%= u.role %>"
+                              data-status="<%= u.status %>"
+                              data-created="<%= u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—' %>"
+                              data-bs-toggle="modal"
+                              data-bs-target="#viewUserModal"
+                            >
+                              <i class="bi bi-eye me-2 text-primary"></i> View
+                            </button>
+                          </li>
+                          <li>
+                            <button
+                              type="button"
+                              class="dropdown-item small edit-user-btn"
+                              data-id="<%= u._id %>"
+                              data-name="<%= u.name %>"
+                              data-email="<%= u.email %>"
+                              data-role="<%= u.role %>"
+                              data-status="<%= u.status %>"
+                              data-bs-toggle="modal"
+                              data-bs-target="#editUserModal"
+                            >
+                              <i class="bi bi-pencil me-2 text-dark"></i> Edit
+                            </button>
+                          </li>
+                          <% if (!isPrimaryAdmin) { %>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                              <button
+                                type="button"
+                                class="dropdown-item small text-danger delete-user-btn"
+                                data-id="<%= u._id %>"
+                                data-name="<%= u.name %>"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteUserModal"
+                              >
+                                <i class="bi bi-trash me-2"></i> Delete
+                              </button>
+                            </li>
+                          <% } %>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add User Modal -->
+  <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-bottom">
+          <h5 class="modal-title fw-bold text-dark"><i class="bi bi-person-plus me-1 text-primary"></i> Add New User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/users/add" method="POST">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name" placeholder="e.g. John Doe" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" name="email" placeholder="john@example.com" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" name="password" placeholder="Enter password" required>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Role</label>
+                <select name="role" class="form-select">
+                  <option value="admin">Admin</option>
+                  <option value="manager">Manager</option>
+                  <option value="Staff" selected>Staff</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Status</label>
+                <select name="status" class="form-select">
+                  <option value="active" selected>Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light border-top">
+            <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Save User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-bottom">
+          <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square me-1 text-primary"></i> Edit User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editUserForm" method="POST">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="editUserName" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="editUserEmail" name="email" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">New Password <span class="text-muted fw-normal">(leave blank to keep current)</span></label>
+              <input type="password" class="form-control" name="password" placeholder="••••••••">
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Role</label>
+                <select id="editUserRole" name="role" class="form-select">
+                  <option value="admin">Admin</option>
+                  <option value="manager">Manager</option>
+                  <option value="Staff">Staff</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Status</label>
+                <select id="editUserStatus" name="status" class="form-select">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light border-top">
+            <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Update User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View User Modal -->
+  <div class="modal fade" id="viewUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-bottom">
+          <h5 class="modal-title fw-bold text-dark"><i class="bi bi-person-badge me-1 text-primary"></i> User Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-2"><strong>Name:</strong> <span id="viewUserName"></span></div>
+          <div class="mb-2"><strong>Email:</strong> <span id="viewUserEmail"></span></div>
+          <div class="mb-2"><strong>Role:</strong> <span id="viewUserRole" class="text-capitalize"></span></div>
+          <div class="mb-2"><strong>Status:</strong> <span id="viewUserStatus" class="text-capitalize"></span></div>
+          <div class="mb-0"><strong>Created:</strong> <span id="viewUserCreated"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete User Confirmation Modal -->
+  <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">Delete User?</h6>
+          <p class="text-muted small mb-3">Are you sure you want to delete <strong id="deleteUserName"></strong>? This cannot be undone.</p>
+          <form id="deleteUserForm" method="POST" class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-light border btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback (Success / Error) Modal -->
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div id="feedbackIconWrap" class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i id="feedbackIcon" class="bi"></i>
+          </div>
+          <h6 id="feedbackTitle" class="fw-bold text-dark mb-1"></h6>
+          <p id="feedbackMessage" class="text-muted small mb-3"></p>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- jQuery & DataTables JS -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/3.0.3/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/3.0.3/js/responsive.bootstrap5.min.js"></script>
+
+  <script>
+    $(document).ready(function() {
+      $('#usersTable').DataTable({
+        responsive: true,
+        pageLength: 10,
+        order: [[0, 'asc']],
+        columnDefs: [{ orderable: false, targets: [-1] }],
+        language: {
+          search: "",
+          searchPlaceholder: "Search users...",
+          lengthMenu: "_MENU_ per page"
+        }
+      });
+
+      // Toggle user status
+      $('#usersTable').on('change', '.user-status-toggle', async function() {
+        const $switch = $(this);
+        const userId = $switch.data('id');
+        const $label = $switch.closest('td').find('.status-label');
+
+        try {
+          const res = await fetch('/users/toggle-status/' + userId, { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            const isActive = data.status === 'active';
+            $label.text(isActive ? 'Active' : 'Inactive')
+              .toggleClass('text-success', isActive)
+              .toggleClass('text-secondary', !isActive);
+          } else {
+            $switch.prop('checked', !$switch.prop('checked'));
+          }
+        } catch (err) {
+          $switch.prop('checked', !$switch.prop('checked'));
+        }
+      });
+
+      // Populate Edit Modal
+      $('#usersTable').on('click', '.edit-user-btn', function() {
+        const btn = $(this);
+        $('#editUserForm').attr('action', '/users/edit/' + btn.data('id'));
+        $('#editUserName').val(btn.data('name'));
+        $('#editUserEmail').val(btn.data('email'));
+        $('#editUserRole').val(btn.data('role'));
+        $('#editUserStatus').val(btn.data('status'));
+      });
+
+      // Populate View Modal
+      $('#usersTable').on('click', '.view-user-btn', function() {
+        const btn = $(this);
+        $('#viewUserName').text(btn.data('name'));
+        $('#viewUserEmail').text(btn.data('email'));
+        $('#viewUserRole').text(btn.data('role'));
+        $('#viewUserStatus').text(btn.data('status'));
+        $('#viewUserCreated').text(btn.data('created'));
+      });
+
+      // Populate Delete Modal
+      $('#usersTable').on('click', '.delete-user-btn', function() {
+        const btn = $(this);
+        $('#deleteUserForm').attr('action', '/users/delete/' + btn.data('id'));
+        $('#deleteUserName').text(btn.data('name'));
+      });
+
+      // Show Success / Error Feedback Modal
+      const successMsg = <%- JSON.stringify(typeof successMsg !== 'undefined' ? successMsg : '') %>;
+      const errorMsg = <%- JSON.stringify(typeof errorMsg !== 'undefined' ? errorMsg : '') %>;
+
+      if (successMsg || errorMsg) {
+        const isSuccess = Boolean(successMsg);
+        $('#feedbackIconWrap')
+          .toggleClass('bg-success-subtle text-success', isSuccess)
+          .toggleClass('bg-danger-subtle text-danger', !isSuccess);
+        $('#feedbackIcon')
+          .toggleClass('bi-check-circle-fill', isSuccess)
+          .toggleClass('bi-x-circle-fill', !isSuccess);
+        $('#feedbackTitle').text(isSuccess ? 'Success' : 'Error');
+        $('#feedbackMessage').text(successMsg || errorMsg);
+        new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+        window.history.replaceState({}, document.title, '/users');
+      }
+    });
+  </script>
+
+<%- include('../partials/footer') %>

@@ -1,3 +1,4 @@
+import slugify from "slugify";
 import Device from "../models/Device.js";
 
 /**
@@ -15,4 +16,33 @@ export const fetchActiveDevices = async () => {
     order: 1,
     createdAt: -1,
   });
+};
+
+export const createDevice = async ({ name, description, icon, status, order }) => {
+  return await Device.create({
+    name,
+    description: description || "",
+    icon: icon || "bi-phone",
+    status: status || "active",
+    order: order ? Number(order) : 0,
+  });
+};
+
+export const updateDevice = async (id, { name, description, icon, status, order }) => {
+  return await Device.findByIdAndUpdate(
+    id,
+    {
+      name,
+      slug: slugify(name, { lower: true, strict: true }),
+      description: description || "",
+      icon: icon || "bi-phone",
+      status: status || "active",
+      order: order ? Number(order) : 0,
+    },
+    { returnDocument: "after", runValidators: true },
+  );
+};
+
+export const deleteDevice = async (id) => {
+  return await Device.findByIdAndDelete(id);
 };

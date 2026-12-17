@@ -4,6 +4,16 @@ import {
   sendClientLeadConfirmation,
 } from "./emailController.js";
 
+export const getWidgetLeadsPage = async (req, res) => {
+  try {
+    const leads = await fetchLeads();
+    res.render("leads/widget-leads", { leads });
+  } catch (error) {
+    console.error("Error rendering widget leads page:", error);
+    res.status(500).render("leads/widget-leads", { leads: [] });
+  }
+};
+
 export const getLeads = async (req, res) => {
   try {
     const leads = await fetchLeads();

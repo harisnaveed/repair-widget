@@ -1,3 +1,4 @@
+import slugify from "slugify";
 import Model from "../models/Model.js";
 
 /**
@@ -12,4 +13,48 @@ export const fetchModels = async (deviceId, brandId) => {
     .populate("device")
     .populate("brand")
     .sort({ order: 1, createdAt: -1 });
+};
+
+export const createModel = async ({
+  name,
+  device,
+  brand,
+  description,
+  icon,
+  status,
+  order,
+}) => {
+  return await Model.create({
+    name,
+    device,
+    brand,
+    description: description || "",
+    icon: icon || "bi-phone",
+    status: status || "active",
+    order: order ? Number(order) : 0,
+  });
+};
+
+export const updateModel = async (
+  id,
+  { name, device, brand, description, icon, status, order },
+) => {
+  return await Model.findByIdAndUpdate(
+    id,
+    {
+      name,
+      slug: slugify(name, { lower: true, strict: true }),
+      device,
+      brand,
+      description: description || "",
+      icon: icon || "bi-phone",
+      status: status || "active",
+      order: order ? Number(order) : 0,
+    },
+    { returnDocument: "after", runValidators: true },
+  );
+};
+
+export const deleteModel = async (id) => {
+  return await Model.findByIdAndDelete(id);
 };

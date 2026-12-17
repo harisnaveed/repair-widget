@@ -120,9 +120,30 @@
                     </td>
                     <td class="text-end">
                       <div class="btn-group btn-group-sm">
-                        <button class="btn btn-light border py-1 px-2 text-primary" title="View"><i class="bi bi-eye"></i></button>
-                        <button class="btn btn-light border py-1 px-2 text-dark" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="btn btn-light border py-1 px-2 text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        <button
+                          type="button"
+                          class="btn btn-light border py-1 px-2 text-dark edit-model-btn"
+                          title="Edit"
+                          data-id="<%= model._id %>"
+                          data-name="<%= model.name %>"
+                          data-device="<%= model.device ? model.device._id : '' %>"
+                          data-brand="<%= model.brand ? model.brand._id : '' %>"
+                          data-description="<%= model.description || '' %>"
+                          data-icon="<%= model.icon || 'bi-phone' %>"
+                          data-order="<%= model.order || 0 %>"
+                          data-status="<%= model.status || 'active' %>"
+                          data-bs-toggle="modal"
+                          data-bs-target="#editModelModal"
+                        ><i class="bi bi-pencil"></i></button>
+                        <button
+                          type="button"
+                          class="btn btn-light border py-1 px-2 text-danger delete-model-btn"
+                          title="Delete"
+                          data-id="<%= model._id %>"
+                          data-name="<%= model.name %>"
+                          data-bs-toggle="modal"
+                          data-bs-target="#deleteModelModal"
+                        ><i class="bi bi-trash"></i></button>
                       </div>
                     </td>
                   </tr>
@@ -215,6 +236,107 @@
     </div>
   </div>
 
+  <!-- Edit Model Modal -->
+  <div class="modal fade" id="editModelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-bottom">
+          <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square me-1 text-primary"></i> Edit Model</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editModelForm" method="POST">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Model Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="editModelName" name="name" required>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Device <span class="text-danger">*</span></label>
+                <select id="editModelDevice" name="device" class="form-select" required>
+                  <% devices.forEach((device) => { %>
+                    <option value="<%= device._id %>"><%= device.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Brand <span class="text-danger">*</span></label>
+                <select id="editModelBrand" name="brand" class="form-select" required>
+                  <% brands.forEach((brand) => { %>
+                    <option value="<%= brand._id %>"><%= brand.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Description</label>
+              <textarea class="form-control" id="editModelDescription" name="description" rows="2"></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-8">
+                <label class="form-label fw-semibold small">Bootstrap Icon Class</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted" id="editIconPreview"><i class="bi bi-phone"></i></span>
+                  <input type="text" class="form-control" id="editModelIcon" name="icon" oninput="updateEditIconPreview(this.value)">
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label fw-semibold small">Sort Order</label>
+                <input type="number" class="form-control" id="editModelOrder" name="order" min="0">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold small">Status</label>
+              <select id="editModelStatus" name="status" class="form-select">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer bg-light border-top">
+            <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Update Model</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Model Modal -->
+  <div class="modal fade" id="deleteModelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">Delete Model?</h6>
+          <p class="text-muted small mb-3">Are you sure you want to delete <strong id="deleteModelName"></strong>?</p>
+          <form id="deleteModelForm" method="POST" class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-light border btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div id="feedbackIconWrap" class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i id="feedbackIcon" class="bi"></i>
+          </div>
+          <h6 id="feedbackTitle" class="fw-bold text-dark mb-1"></h6>
+          <p id="feedbackMessage" class="text-muted small mb-3"></p>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- jQuery & DataTables JS -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
@@ -226,6 +348,11 @@
     function updateIconPreview(val) {
       const icon = val.trim() ? (val.startsWith('bi-') ? val : 'bi-' + val) : 'bi-phone';
       document.querySelector('#iconPreview i').className = 'bi ' + icon;
+    }
+
+    function updateEditIconPreview(val) {
+      const icon = val.trim() ? (val.startsWith('bi-') ? val : 'bi-' + val) : 'bi-phone';
+      document.querySelector('#editIconPreview i').className = 'bi ' + icon;
     }
 
     $(document).ready(function() {
@@ -248,6 +375,41 @@
           $searchWrap.before(filterHtml);
         }
       });
+
+      $('#modelsTable').on('click', '.edit-model-btn', function() {
+        const btn = $(this);
+        $('#editModelForm').attr('action', '/models/edit/' + btn.data('id'));
+        $('#editModelName').val(btn.data('name'));
+        $('#editModelDevice').val(btn.data('device'));
+        $('#editModelBrand').val(btn.data('brand'));
+        $('#editModelDescription').val(btn.data('description'));
+        $('#editModelIcon').val(btn.data('icon'));
+        updateEditIconPreview(btn.data('icon') || 'bi-phone');
+        $('#editModelOrder').val(btn.data('order'));
+        $('#editModelStatus').val(btn.data('status'));
+      });
+
+      $('#modelsTable').on('click', '.delete-model-btn', function() {
+        const btn = $(this);
+        $('#deleteModelForm').attr('action', '/models/delete/' + btn.data('id'));
+        $('#deleteModelName').text(btn.data('name'));
+      });
+
+      const successMsg = <%- JSON.stringify(typeof successMsg !== 'undefined' ? successMsg : '') %>;
+      const errorMsg = <%- JSON.stringify(typeof errorMsg !== 'undefined' ? errorMsg : '') %>;
+      if (successMsg || errorMsg) {
+        const isSuccess = Boolean(successMsg);
+        $('#feedbackIconWrap')
+          .toggleClass('bg-success-subtle text-success', isSuccess)
+          .toggleClass('bg-danger-subtle text-danger', !isSuccess);
+        $('#feedbackIcon')
+          .toggleClass('bi-check-circle-fill', isSuccess)
+          .toggleClass('bi-x-circle-fill', !isSuccess);
+        $('#feedbackTitle').text(isSuccess ? 'Success' : 'Error');
+        $('#feedbackMessage').text(successMsg || errorMsg);
+        new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     });
   </script>
 

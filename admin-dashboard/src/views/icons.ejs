@@ -1,0 +1,121 @@
+<%- include('partials/header', { title: 'Bootstrap Icons - RepairWidget Admin' }) %>
+<%- include('partials/sidebar', { activePage: 'icons' }) %>
+
+<div class="main-content">
+  <%- include('partials/navbar') %>
+
+  <main class="page-body">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+      <div>
+        <h3 class="fw-bold text-dark mb-1">Bootstrap Icons</h3>
+        <p class="text-muted mb-0 small">Click any icon's copy button to copy its class name (e.g. <code>bi-phone</code>) for Devices, Brands, Models, or Issues.</p>
+      </div>
+      <div class="flex-shrink-0" style="min-width: 240px;">
+        <input type="text" id="iconSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Search icons (e.g. phone, battery, apple)...">
+      </div>
+    </div>
+
+    <div id="iconsGrid" class="row g-3"></div>
+  </main>
+
+  <script>
+    const iconList = [
+      // Devices & Hardware
+      "bi-phone", "bi-phone-fill", "bi-phone-flip", "bi-phone-vibrate", "bi-tablet", "bi-tablet-fill",
+      "bi-tablet-landscape", "bi-laptop", "bi-laptop-fill", "bi-pc", "bi-pc-display", "bi-pc-display-horizontal",
+      "bi-display", "bi-display-fill", "bi-tv", "bi-tv-fill", "bi-smartwatch", "bi-watch",
+      "bi-headphones", "bi-earbuds", "bi-speaker", "bi-speaker-fill", "bi-boombox", "bi-controller",
+      "bi-joystick", "bi-dpad", "bi-keyboard", "bi-keyboard-fill", "bi-mouse", "bi-mouse2",
+      "bi-mouse3", "bi-printer", "bi-printer-fill", "bi-router", "bi-router-fill", "bi-modem",
+      "bi-webcam", "bi-webcam-fill", "bi-projector", "bi-send", "bi-airplane",
+
+      // Camera, Screen & Audio
+      "bi-camera", "bi-camera-fill", "bi-camera-video", "bi-camera-video-fill", "bi-camera2",
+      "bi-volume-up", "bi-volume-up-fill", "bi-volume-down", "bi-volume-mute", "bi-volume-off",
+      "bi-mic", "bi-mic-fill", "bi-mic-mute", "bi-brightness-high", "bi-brightness-low",
+      "bi-sun", "bi-moon", "bi-eye", "bi-eye-slash", "bi-aspect-ratio",
+
+      // Battery, Power, Ports & Internals
+      "bi-battery", "bi-battery-half", "bi-battery-full", "bi-battery-charging", "bi-plug",
+      "bi-plug-fill", "bi-outlet", "bi-power", "bi-lightning", "bi-lightning-fill",
+      "bi-lightning-charge", "bi-lightning-charge-fill", "bi-usb", "bi-usb-symbol", "bi-usb-c",
+      "bi-usb-c-fill", "bi-usb-drive", "bi-usb-plug", "bi-hdmi", "bi-ethernet",
+      "bi-cpu", "bi-cpu-fill", "bi-gpu-card", "bi-memory", "bi-hdd",
+      "bi-hdd-fill", "bi-hdd-network", "bi-hdd-stack", "bi-nvme", "bi-sd-card",
+      "bi-motherboard", "bi-motherboard-fill", "bi-fan", "bi-thermometer-half", "bi-thermometer-high",
+
+      // Repair, Tools & Diagnostics
+      "bi-tools", "bi-wrench", "bi-wrench-adjustable", "bi-wrench-adjustable-circle", "bi-hammer",
+      "bi-screwdriver", "bi-nut", "bi-nut-fill", "bi-gear", "bi-gear-fill",
+      "bi-gear-wide", "bi-gear-wide-connected", "bi-sliders", "bi-sliders2", "bi-bug",
+      "bi-bug-fill", "bi-bandaid", "bi-droplet", "bi-droplet-fill", "bi-droplet-half",
+      "bi-fire", "bi-snow", "bi-recycle", "bi-trash", "bi-trash3",
+
+      // Connectivity, Security & Brands
+      "bi-wifi", "bi-wifi-off", "bi-bluetooth", "bi-broadcast", "bi-reception-4",
+      "bi-sim", "bi-sim-fill", "bi-unlock", "bi-unlock-fill", "bi-lock",
+      "bi-lock-fill", "bi-key", "bi-key-fill", "bi-fingerprint", "bi-shield-check",
+      "bi-shield-lock", "bi-shield-exclamation", "bi-apple", "bi-google", "bi-microsoft",
+      "bi-android2", "bi-windows", "bi-ubuntu", "bi-nintendo-switch", "bi-playstation",
+      "bi-xbox", "bi-steam", "bi-meta",
+
+      // UI & General
+      "bi-tags", "bi-tag", "bi-box-seam", "bi-check-circle", "bi-check-circle-fill",
+      "bi-x-circle", "bi-exclamation-triangle", "bi-info-circle", "bi-question-circle", "bi-star",
+      "bi-star-fill", "bi-heart", "bi-clock", "bi-calendar-check", "bi-envelope"
+    ];
+
+    const grid = document.getElementById("iconsGrid");
+    const searchInput = document.getElementById("iconSearchInput");
+
+    function renderIcons(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const filtered = iconList.filter((icon) => icon.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-12"><p class="text-muted text-center py-4">No icons found matching "' + filter + '".</p></div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((icon) => `
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+          <div class="card border-0 shadow-sm h-100 text-center">
+            <div class="card-body d-flex flex-column align-items-center justify-content-between p-3">
+              <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                <i class="bi ${icon}"></i>
+              </div>
+              <code class="small text-dark mb-2 text-break">${icon}</code>
+              <button type="button" class="btn btn-light border btn-sm rounded-pill px-3 w-100 copy-icon-btn" data-icon="${icon}">
+                <i class="bi bi-clipboard me-1"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderIcons();
+
+    searchInput.addEventListener("input", (e) => renderIcons(e.target.value));
+
+    grid.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy-icon-btn");
+      if (!btn) return;
+
+      const iconName = btn.getAttribute("data-icon");
+      try {
+        await navigator.clipboard.writeText(iconName);
+        const original = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2 me-1 text-success"></i> Copied!';
+        btn.classList.add("border-success", "text-success");
+        setTimeout(() => {
+          btn.innerHTML = original;
+          btn.classList.remove("border-success", "text-success");
+        }, 1200);
+      } catch (err) {
+        console.error("Copy failed:", err);
+      }
+    });
+  </script>
+
+<%- include('partials/footer') %>
